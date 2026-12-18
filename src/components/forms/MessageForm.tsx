@@ -13,7 +13,7 @@ export function MessageForm() {
   const { register, handleSubmit, reset, formState: { errors } } = useForm<MessageValues>({ resolver: zodResolver(messageSchema) })
   const { busy, submit } = useSubmit('message', () => reset())
   return (
-    <form onSubmit={handleSubmit(submit)} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit(submit)} className="space-y-2" noValidate>
       <Field label={t.form.name} error={errors.name?.message} htmlFor="ms-name"><Input id="ms-name" autoComplete="name" className="h-11" {...register('name')} /></Field>
       <Field label={t.form.contact} error={errors.contact?.message} htmlFor="ms-contact"><Input id="ms-contact" inputMode="email" className="h-11" {...register('contact')} /></Field>
       <Field label={t.form.yourMessage} error={errors.message?.message} htmlFor="ms-msg"><Textarea id="ms-msg" rows={5} {...register('message')} /></Field>

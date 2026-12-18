@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
@@ -8,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Field } from '@/components/Field'
+import { Collapse } from '@/components/Collapse'
 import { useSubmit } from '@/components/useSubmit'
 import { allEvents } from '@/config/site'
 import { rsvpSchema, type RsvpValues } from '@/lib/schemas'
@@ -15,16 +17,16 @@ import { useApp } from '@/providers/AppProviders'
 
 export function RsvpForm() {
   const { t } = useApp()
-  const { register, control, handleSubmit, reset, watch, formState: { errors } } = useForm<RsvpValues>({
+  const { register, control, handleSubmit, watch, formState: { errors } } = useForm<RsvpValues>({
     resolver: zodResolver(rsvpSchema),
     defaultValues: { events: [], extra: '0' },
   })
-  const { busy, submit } = useSubmit('rsvp', () => reset())
+  const { busy, sent, submit } = useSubmit('rsvp')
   const attending = watch('attending')
   const extra = Number(watch('extra') ?? 0)
 
   return (
-    <form onSubmit={handleSubmit((v) => submit({ ...v, events: v.attending === 'yes' ? v.events.join(', ') : '' }))} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit((v) => submit({ ...v, events: v.attending === 'yes' ? v.events.join(', ') : '' }))} className="space-y-2" noValidate>
       <Field label={t.form.name} error={errors.name?.message} htmlFor="rsvp-name"><Input id="rsvp-name" autoComplete="name" className="h-11" {...register('name')} /></Field>
       <Field label={t.form.contact} error={errors.contact?.message} htmlFor="rsvp-contact"><Input id="rsvp-contact" autoComplete="email" inputMode="email" className="h-11" {...register('contact')} /></Field>
       <Field label={t.form.attending} error={errors.attending?.message}>
@@ -39,8 +41,8 @@ export function RsvpForm() {
         )} />
       </Field>
 
-      {attending === 'yes' && (
-        <div className="animate-in fade-in slide-in-from-top-3 space-y-6 duration-500">
+      <Collapse open={attending === 'yes'}>
+        <div className="space-y-2">
           <Field label={t.form.events} error={errors.events?.message}>
             <Controller name="events" control={control} render={({ field }) => (
               <div className="grid gap-2 sm:grid-cols-2">
@@ -61,14 +63,14 @@ export function RsvpForm() {
               </Select>
             )} />
           </Field>
-          {extra > 0 && (
-            <Field label={t.form.extraNames} hint={t.form.extraNamesHint} htmlFor="rsvp-names"><Textarea id="rsvp-names" rows={Math.min(extra + 1, 5)} {...register('extraNames')} /></Field>
-          )}
+          <Collapse open={extra > 0}>
+            <Field label={t.form.extraNames} hint={t.form.extraNamesHint} htmlFor="rsvp-names"><Textarea id="rsvp-names" rows={3} {...register('extraNames')} /></Field>
+          </Collapse>
           <Field label={t.form.dietary} htmlFor="rsvp-diet"><Textarea id="rsvp-diet" rows={2} {...register('dietary')} /></Field>
         </div>
-      )}
+      </Collapse>
       <Field label={t.form.message} htmlFor="rsvp-msg"><Textarea id="rsvp-msg" rows={3} {...register('message')} /></Field>
-      <Button type="submit" size="lg" disabled={busy} className="h-12 w-full rounded-full">{busy ? t.form.sending : t.form.sendRsvp}</Button>
+      <Button type="submit" size="lg" disabled={busy} className="h-12 w-full gap-2 rounded-full">{busy ? t.form.sending : sent ? <><Check className="size-4" aria-hidden />{t.form.sentRsvp}</> : t.form.sendRsvp}</Button>
     </form>
   )
 }

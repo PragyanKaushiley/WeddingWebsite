@@ -9,8 +9,10 @@ export function Field({ label, error, htmlFor, hint, children }: { label: string
     <div className="space-y-2">
       <Label htmlFor={htmlFor} className="text-sm font-semibold">{label}</Label>
       {children}
-      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
-      {error && <p className="animate-in fade-in slide-in-from-top-1 text-sm text-destructive" role="alert">{errors[error] ?? error}</p>}
+      {/* Reserved line: errors and hints never push the layout around. */}
+      <p className={error ? 'min-h-5 text-sm leading-5 text-destructive' : 'min-h-5 text-xs leading-5 text-muted-foreground'} role={error ? 'alert' : undefined}>
+        {error ? (errors[error] ?? error) : hint}
+      </p>
     </div>
   )
 }

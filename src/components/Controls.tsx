@@ -10,7 +10,7 @@ export function ThemeButton() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={label} className="relative overflow-hidden rounded-full">
+        <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={label} className="relative size-9 shrink-0 overflow-hidden rounded-full">
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={theme}
@@ -35,7 +35,7 @@ export function LangButton() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="outline" size="sm" onClick={toggleLang} aria-label={t.controls.toLang} className="h-9 min-w-12 gap-1.5 rounded-full px-3 font-semibold">
+        <Button variant="outline" size="sm" onClick={toggleLang} aria-label={t.controls.toLang} className="h-9 w-[4.5rem] shrink-0 justify-center gap-1.5 rounded-full px-0 font-semibold leading-none">
           <Languages className="size-4" aria-hidden />
           {t.controls.langShort}
         </Button>

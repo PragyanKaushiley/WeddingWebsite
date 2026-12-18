@@ -28,7 +28,7 @@ export function Countdown() {
         <p className="eyebrow mb-5 text-gold">{now.ms === 0 ? t.countdown.done : t.countdown.title}</p>
         <div className="grid grid-cols-4 gap-2.5 sm:gap-4">
           {cells.map(([k, v], i) => (
-            <Card key={k} className="animate-in fade-in zoom-in-90 fill-mode-both gap-1 overflow-hidden rounded-2xl border-gold/30 bg-card/60 py-4 backdrop-blur duration-700" style={{ animationDelay: `${i * 120}ms` }}>
+            <Card key={k} className="min-w-0 animate-in fade-in zoom-in-90 fill-mode-both gap-1 overflow-hidden rounded-2xl border-gold/30 bg-card/60 py-4 backdrop-blur duration-700" style={{ animationDelay: `${i * 120}ms` }}>
               <div className="relative h-11 overflow-hidden sm:h-16">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.div

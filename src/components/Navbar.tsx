@@ -21,18 +21,18 @@ export function Navbar() {
   const label = (k: (typeof links)[number]) => (k === 'home' ? t.nav.home : t.nav[k])
 
   return (
-    <header className={cn('fixed inset-x-0 top-0 z-50 transition-all duration-500', scrolled ? 'border-b bg-background/80 backdrop-blur-lg' : 'bg-transparent')}>
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-        <a href="#home" className="flex items-center gap-2 font-serif text-xl tracking-[0.12em]">
+    <header className={cn('fixed inset-x-0 top-0 z-50 transition-all duration-500', 'border-b', scrolled ? 'border-border bg-background/80 backdrop-blur-lg' : 'border-transparent bg-transparent')}>
+      <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-2 px-4 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
+        <a href="#home" className="flex w-fit items-center gap-2 whitespace-nowrap font-serif text-xl tracking-[0.12em]">
           <Jasmine className="size-6 text-gold" />
-          <span>P <i className="text-gold">&amp;</i> U</span>
+          <span className="font-[Cormorant_Garamond,serif]">P <i className="text-gold">&amp;</i> U</span>
         </a>
-        <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-6 whitespace-nowrap text-sm text-muted-foreground md:flex lg:gap-8" aria-label="Main">
           {links.slice(1).map((k) => (
             <a key={k} href={`#${k}`} className="transition-colors hover:text-foreground">{label(k)}</a>
           ))}
         </nav>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-self-end gap-1.5">
           <LangButton />
           <ThemeButton />
           <Sheet>

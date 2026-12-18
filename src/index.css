@@ -93,7 +93,9 @@ html[lang='hi'] {
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  /* Radix locks scroll when a menu/select opens; keep the page from shifting sideways. */
+  html body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }
   body { @apply bg-background text-foreground font-sans antialiased; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
   h1, h2, h3 { @apply font-serif; }
   body { font-variant-numeric: lining-nums; font-feature-settings: 'lnum'; }

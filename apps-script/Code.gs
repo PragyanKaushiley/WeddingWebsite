@@ -4,7 +4,7 @@
  */
 var COLUMNS = {
   rsvp: ['submittedAt', 'name', 'contact', 'attending', 'events', 'extra', 'extraNames', 'dietary', 'message'],
-  travel: ['submittedAt', 'name', 'contact', 'arrival', 'departure', 'transport', 'needsStay', 'needsRide', 'notes'],
+  travel: ['submittedAt', 'name', 'contact', 'transport', 'arrivalPoint', 'arrival', 'arrivalTime', 'tripNo', 'needsPickup', 'departure', 'needsDrop', 'stayNeeds', 'notes'],
   message: ['submittedAt', 'name', 'contact', 'message'],
 };
 

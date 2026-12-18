@@ -23,10 +23,14 @@ export const rsvpSchema = z
 export const travelSchema = z.object({
   ...base,
   arrival: z.string().min(1, 'arrival'),
+  arrivalTime: z.string().optional(),
+  arrivalPoint: z.string().trim().min(2, 'arrivalPoint'),
+  tripNo: z.string().max(40).optional(),
   departure: z.string().optional(),
   transport: z.enum(['flying', 'driving', 'train', 'other']),
-  needsStay: z.boolean(),
-  needsRide: z.boolean(),
+  needsPickup: z.boolean(),
+  needsDrop: z.boolean(),
+  stayNeeds: z.string().max(500).optional(),
   notes: z.string().max(1000).optional(),
 })
 

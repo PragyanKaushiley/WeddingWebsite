@@ -7,6 +7,8 @@ import { useApp } from '@/providers/AppProviders'
 import { cn } from '@/lib/utils'
 import courtyard from '@/assets/courtyard.webp'
 import courtyardMobile from '@/assets/courtyard-mobile.webp'
+import courtyardDay from '@/assets/courtyard-day.webp'
+import courtyardDayMobile from '@/assets/courtyard-day-mobile.webp'
 import cast from '@/assets/cast.webp'
 import blessAtlas from '@/assets/scene-bless.webp'
 import flowersAtlas from '@/assets/scene-flowers.webp'
@@ -125,19 +127,24 @@ export function Hero() {
         ref={stageRef}
         data-ambient={ambient ? 'playing' : 'paused'}
         data-action={action}
-        className="stage relative isolate mx-auto aspect-[2/3] max-h-[calc(100svh-7.5rem)] w-full max-w-[1100px] overflow-hidden bg-[#1b2851] outline outline-1 -outline-offset-1 outline-[#ceb6e45c] min-[560px]:aspect-[3/2] min-[560px]:max-h-[calc(100svh-5rem)]"
+        className="stage relative isolate mx-auto aspect-[2/3] max-h-[calc(100svh-7.5rem)] w-full max-w-[1100px] overflow-hidden bg-[#dbe8f5] outline outline-1 -outline-offset-1 outline-[#c9a77c66] dark:bg-[#1b2851] dark:outline-[#ceb6e45c] min-[560px]:aspect-[3/2] min-[560px]:max-h-[calc(100svh-5rem)]"
       >
-        <picture>
+        <picture className="dark:hidden">
+          <source media="(max-width: 559px)" srcSet={courtyardDayMobile} />
+          <img src={courtyardDay} alt="" width={1400} height={933} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+        </picture>
+        <picture className="not-dark:hidden">
           <source media="(max-width: 559px)" srcSet={courtyardMobile} />
           <img src={courtyard} alt="" width={1400} height={933} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
         </picture>
-        <div className="moon-halo" aria-hidden />
-        <div className="sky-mist" aria-hidden />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_78%_35%_at_50%_25%,#08112bc4,transparent),linear-gradient(0deg,#0c132b4a,transparent_18%)]" />
+        <div className="moon-halo not-dark:hidden" aria-hidden />
+        <div className="sky-mist not-dark:hidden" aria-hidden />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_34%_at_50%_24%,#fffaf0b8,transparent),linear-gradient(0deg,#fff4e03d,transparent_18%)] dark:bg-[radial-gradient(ellipse_78%_35%_at_50%_25%,#08112bc4,transparent),linear-gradient(0deg,#0c132b4a,transparent_18%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[3] overflow-hidden">
-          {FIREFLIES.map(([x, y, d], i) => <span key={i} className="firefly" style={{ '--x': `${x}%`, '--y': `${y}%`, '--delay': `${d}s` } as React.CSSProperties} />)}
+          <div className="contents not-dark:hidden">{FIREFLIES.map(([x, y, d], i) => <span key={i} className="firefly" style={{ '--x': `${x}%`, '--y': `${y}%`, '--delay': `${d}s` } as React.CSSProperties} />)}
           <span className="shooting-star" style={{ '--sx': '58%', '--sy': '18%', '--sd': '1s' } as React.CSSProperties} />
           <span className="shooting-star" style={{ '--sx': '22%', '--sy': '35%', '--sd': '10s' } as React.CSSProperties} />
+          </div>
           {[[12, 57, -2], [23, 77, -6], [35, 45, -5], [69, 53, -8], [83, 69, -11], [86, 38, -4]].map(([x, y, d], i) => (
             <span key={i} className="floating-petal" style={{ '--x': `${x}%`, '--y': `${y}%`, '--delay': `${d}s` } as React.CSSProperties} />
           ))}
@@ -146,14 +153,14 @@ export function Hero() {
           ))}
         </div>
 
-        <div className="absolute inset-x-0 top-[9%] z-[4] mx-auto w-[min(100%-1.5rem,1050px)] text-center text-[#fff6e9] [text-shadow:0_2px_20px_#090e25,0_2px_5px_#090e25]">
-          <p className={cn('eyebrow text-[#fff4e5]', entrance)}><span className="text-[#f2cc96]" aria-hidden>✧</span> {t.hero.eyebrow} <span className="text-[#f2cc96]" aria-hidden>✧</span></p>
+        <div className="absolute inset-x-0 top-[9%] z-[4] mx-auto w-[min(100%-1.5rem,1050px)] text-center text-[#2c1b2e] [text-shadow:0_1px_14px_#fffaf0,0_0_4px_#fffaf0aa] dark:text-[#fff6e9] dark:[text-shadow:0_2px_20px_#090e25,0_2px_5px_#090e25]">
+          <p className={cn('eyebrow text-[#4a2a3d] dark:text-[#fff4e5]', entrance)}><span className="text-[#8a6a33] dark:text-[#f2cc96]" aria-hidden>✧</span> {t.hero.eyebrow} <span className="text-[#8a6a33] dark:text-[#f2cc96]" aria-hidden>✧</span></p>
           <h1 id="couple" aria-label={`${t.hero.one} ${t.hero.and} ${t.hero.two}`} className={cn('mt-3 font-serif font-normal leading-[0.98] tracking-[-0.04em]', lang === 'hi' ? 'text-[clamp(2.4rem,10.5vw,4.4rem)] min-[560px]:text-7xl' : 'text-[clamp(3rem,13vw,5rem)] min-[560px]:text-7xl lg:text-8xl')}>
             {names.map((w, i) => (
               <motion.span
                 key={i}
                 aria-hidden
-                className={cn('inline-block', i === 1 && 'mx-[0.18em] text-[0.65em] italic text-[#f4d8f3]')}
+                className={cn('inline-block', i === 1 && 'mx-[0.18em] text-[0.65em] italic text-[#804458] dark:text-[#f4d8f3]')}
                 initial={reduced ? false : { opacity: 0, y: 24, filter: 'blur(10px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 1, delay: 0.2 + i * 0.18, ease: [0.22, 1, 0.36, 1] }}
@@ -161,19 +168,19 @@ export function Hero() {
             ))}
           </h1>
           <p className={cn('mt-2 font-serif text-[clamp(1.05rem,4.6vw,1.5rem)] italic delay-700', entrance)}>{t.hero.invite}</p>
-          <p className={cn('eyebrow mt-3 text-[#f2cc96] delay-1000', entrance)}>{t.hero.date}</p>
+          <p className={cn('eyebrow mt-3 font-semibold text-[#7a5a28] delay-1000 dark:text-[#f2cc96]', entrance)}>{t.hero.date}</p>
         </div>
 
         <div className="absolute bottom-[3%] left-1/2 z-[2] aspect-[3/2] w-[96%] max-w-[600px] -translate-x-1/2 animate-in fade-in slide-in-from-bottom-10 fill-mode-both delay-500 duration-1000 min-[560px]:w-[58%]">
-          <span aria-hidden className="absolute inset-x-[17%] bottom-[1%] h-[9%] rounded-full bg-[#100f2d85] blur-[11px]" />
+          <span aria-hidden className="absolute inset-x-[17%] bottom-[1%] h-[9%] rounded-full bg-[#4a2a3d40] blur-[11px] dark:bg-[#100f2d85]" />
           <img src={cast} alt={`${t.hero.one} ${t.hero.and} ${t.hero.two}`} width={600} height={400} className={cn('absolute inset-0 size-full object-contain object-bottom transition-opacity duration-200', action !== 'rest' && 'opacity-0')} />
           <canvas ref={canvasRef} width={600} height={400} aria-hidden className={cn('absolute inset-0 size-full object-contain transition-opacity duration-200', action === 'rest' ? 'opacity-0' : 'opacity-100')} />
           <span className="dance-lights" aria-hidden><i /><i /><i /></span>
           <button type="button" onClick={() => play('bless')} onPointerEnter={() => loadSprite('bless').catch(() => {})} aria-label={t.hero.scenes.bless.label} className="group absolute left-[19%] top-[9%] h-[86%] w-[25%]">
-            <span className="absolute left-[-18px] top-[48%] grid size-11 place-items-center rounded-full border border-[#f2deffbd] bg-[#111a34cc] text-[#fff1d7] shadow-[0_0_18px_#dcbafb50] transition group-hover:scale-110 group-hover:bg-[#403157]"><Sparkles className="size-4" aria-hidden /></span>
+            <span className="absolute left-[-18px] top-[48%] grid size-11 place-items-center rounded-full border border-[#804458aa] bg-[#fffaf0d9] text-[#804458] shadow-[0_0_18px_#fff8] transition group-hover:scale-110 group-hover:bg-white dark:border-[#f2deffbd] dark:bg-[#111a34cc] dark:text-[#fff1d7] dark:shadow-[0_0_18px_#dcbafb50] dark:group-hover:bg-[#403157]"><Sparkles className="size-4" aria-hidden /></span>
           </button>
           <button type="button" onClick={() => play('flowers')} onPointerEnter={() => loadSprite('flowers').catch(() => {})} aria-label={t.hero.scenes.flowers.label} className="group absolute right-[14%] top-[9%] h-[86%] w-[41%]">
-            <span className="absolute right-[-12px] top-[48%] grid size-11 place-items-center rounded-full border border-[#f2deffbd] bg-[#111a34cc] text-[#fff1d7] shadow-[0_0_18px_#dcbafb50] transition group-hover:scale-110 group-hover:bg-[#403157]"><Jasmine className="size-5" /></span>
+            <span className="absolute right-[-12px] top-[48%] grid size-11 place-items-center rounded-full border border-[#804458aa] bg-[#fffaf0d9] text-[#804458] shadow-[0_0_18px_#fff8] transition group-hover:scale-110 group-hover:bg-white dark:border-[#f2deffbd] dark:bg-[#111a34cc] dark:text-[#fff1d7] dark:shadow-[0_0_18px_#dcbafb50] dark:group-hover:bg-[#403157]"><Jasmine className="size-5" /></span>
           </button>
         </div>
         <div className="blessing-light" aria-hidden />
@@ -183,7 +190,7 @@ export function Hero() {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="eyebrow text-primary">{t.hero.caption}</p>
-            <p role="status" className="mt-1 font-serif text-lg italic leading-snug text-muted-foreground">{caption}</p>
+            <p role="status" className="mt-1 min-h-[3.6rem] font-serif text-lg italic leading-snug text-muted-foreground">{caption}</p>
           </div>
           {!reduced && (
             <Button variant="ghost" size="sm" className="shrink-0 text-xs text-muted-foreground" onClick={() => setPaused((v) => !v)} aria-label={paused ? t.controls.resume : t.controls.pause}>
