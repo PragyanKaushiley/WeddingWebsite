@@ -198,6 +198,11 @@ html[lang='hi'] {
 @keyframes garden-gesture { 0%, 29%, 76%, 100% { opacity: 0; } 32%, 73% { opacity: 1; } }
 @keyframes garden-ripple { from { opacity: 0.14; transform: translateY(-3%); } to { opacity: 0.65; transform: translateY(8%); } }
 
+/* Splash: hero waits slightly zoomed and soft behind the doors, then eases into focus */
+.splash-pre { transform: scale(1.22); filter: blur(10px); }
+.splash-focus { animation: splash-focus 1.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes splash-focus { from { transform: scale(1.22); filter: blur(10px); } to { transform: scale(1); filter: blur(0); } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Field } from '@/components/Field'
 import { Collapse } from '@/components/Collapse'
 import { useSubmit } from '@/components/useSubmit'
-import { allEvents } from '@/config/site'
+import { allEvents, DEMO_SUBMIT } from '@/config/site'
 import { rsvpSchema, type RsvpValues } from '@/lib/schemas'
 import { useApp } from '@/providers/AppProviders'
 
@@ -26,7 +26,7 @@ export function RsvpForm() {
   const extra = Number(watch('extra') ?? 0)
 
   return (
-    <form onSubmit={handleSubmit((v) => submit({ ...v, events: v.attending === 'yes' ? v.events.join(', ') : '' }))} className="space-y-2" noValidate>
+    <form onSubmit={DEMO_SUBMIT ? (e) => { e.preventDefault(); void submit() } : handleSubmit((v) => submit({ ...v, events: v.attending === 'yes' ? v.events.join(', ') : '' }))} className="space-y-2" noValidate>
       <Field label={t.form.name} error={errors.name?.message} htmlFor="rsvp-name"><Input id="rsvp-name" autoComplete="name" className="h-11" {...register('name')} /></Field>
       <Field label={t.form.contact} error={errors.contact?.message} htmlFor="rsvp-contact"><Input id="rsvp-contact" autoComplete="email" inputMode="email" className="h-11" {...register('contact')} /></Field>
       <Field label={t.form.attending} error={errors.attending?.message}>

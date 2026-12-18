@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Field } from '@/components/Field'
 import { useSubmit } from '@/components/useSubmit'
 import { travelSchema, type TravelValues } from '@/lib/schemas'
+import { DEMO_SUBMIT } from '@/config/site'
 import { useApp } from '@/providers/AppProviders'
 
 export function TravelForm() {
@@ -20,7 +21,7 @@ export function TravelForm() {
   })
   const { busy, submit } = useSubmit('travel', () => reset())
   return (
-    <form onSubmit={handleSubmit(submit)} className="space-y-2" noValidate>
+    <form onSubmit={DEMO_SUBMIT ? (e) => { e.preventDefault(); void submit() } : handleSubmit(submit)} className="space-y-2" noValidate>
       <Field label={t.form.name} error={errors.name?.message} htmlFor="tr-name"><Input id="tr-name" autoComplete="name" className="h-11" {...register('name')} /></Field>
       <Field label={t.form.contact} error={errors.contact?.message} htmlFor="tr-contact"><Input id="tr-contact" inputMode="email" className="h-11" {...register('contact')} /></Field>
       <Field label={t.form.transport} htmlFor="tr-mode">
