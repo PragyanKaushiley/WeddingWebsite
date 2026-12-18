@@ -3,7 +3,7 @@ export type Lang = 'en' | 'hi'
 export type EventId = 'sagai' | 'cocktail' | 'haldi' | 'mandha' | 'varmala' | 'pheras'
 
 const en = {
-  splash: { eyebrow: 'You are invited', enter: 'Open the doors' },
+  splash: { eyebrow: 'You are invited', enter: 'Open the doors', hint: 'or scroll to enter' },
   nav: { invitation: 'Invitation', itinerary: 'Itinerary', venue: 'Venue', rsvp: 'RSVP', menu: 'Menu', home: 'Home', skip: 'Skip to content' },
   controls: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme', langShort: 'हिं', toLang: 'Switch to Hindi', pause: 'Pause background motion', resume: 'Resume background motion' },
   hero: {
@@ -118,7 +118,7 @@ const en = {
 export type Dict = typeof en
 
 const hi: Dict = {
-  splash: { eyebrow: 'आप आमंत्रित हैं', enter: 'द्वार खोलें' },
+  splash: { eyebrow: 'आप आमंत्रित हैं', enter: 'द्वार खोलें', hint: 'या स्क्रॉल करें' },
   nav: { invitation: 'आमंत्रण', itinerary: 'कार्यक्रम', venue: 'स्थान', rsvp: 'उत्तर दें', menu: 'मेनू', home: 'मुख्य पृष्ठ', skip: 'सामग्री पर जाएँ' },
   controls: { toLight: 'लाइट थीम चुनें', toDark: 'डार्क थीम चुनें', langShort: 'EN', toLang: 'अंग्रेज़ी में बदलें', pause: 'पृष्ठभूमि की गति रोकें', resume: 'पृष्ठभूमि की गति फिर चलाएँ' },
   hero: {

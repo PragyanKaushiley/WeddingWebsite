@@ -32,9 +32,22 @@ export function Splash({ phase, onOpen, onDone }: { phase: SplashPhase; onOpen: 
   }, [phase])
   useEffect(() => {
     if (phase !== 'closed') return
-    const on = (e: KeyboardEvent) => { if (e.key === 'Escape') open() }
-    window.addEventListener('keydown', on)
-    return () => window.removeEventListener('keydown', on)
+    // Escape, scrolling keys, mouse wheel or an upward swipe all open the doors.
+    let startY = 0
+    const key = (e: KeyboardEvent) => { if (['Escape', 'ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && !(e.target instanceof HTMLButtonElement && e.key === ' ')) open() }
+    const wheel = (e: WheelEvent) => { if (e.deltaY > 4) open() }
+    const start = (e: TouchEvent) => { startY = e.touches[0].clientY }
+    const move = (e: TouchEvent) => { if (startY - e.touches[0].clientY > 24) open() }
+    window.addEventListener('keydown', key)
+    window.addEventListener('wheel', wheel, { passive: true })
+    window.addEventListener('touchstart', start, { passive: true })
+    window.addEventListener('touchmove', move, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('wheel', wheel)
+      window.removeEventListener('touchstart', start)
+      window.removeEventListener('touchmove', move)
+    }
   }, [phase])
   useEffect(() => { const id = setTimeout(() => setReady(true), 50); return () => clearTimeout(id) }, [])
 
@@ -91,6 +104,7 @@ export function Splash({ phase, onOpen, onDone }: { phase: SplashPhase; onOpen: 
               <Button size="lg" onClick={open} autoFocus className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both mt-9 h-12 gap-2 rounded-full px-8 delay-[1500ms] duration-700">
                 <DoorOpen className="size-4" aria-hidden />{t.splash.enter}
               </Button>
+              <p className="animate-in fade-in fill-mode-both mt-3 text-xs text-muted-foreground delay-[2000ms] duration-1000">{t.splash.hint}</p>
             </>
           )}
         </div>
