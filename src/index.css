@@ -198,6 +198,18 @@ html[lang='hi'] {
 @keyframes garden-gesture { 0%, 29%, 76%, 100% { opacity: 0; } 32%, 73% { opacity: 1; } }
 @keyframes garden-ripple { from { opacity: 0.14; transform: translateY(-3%); } to { opacity: 0.65; transform: translateY(8%); } }
 
+/* Toasts: clearly typed (success / error), readable in both themes, centred under the header */
+[data-sonner-toaster] {
+  --success-bg: #e9f4e6; --success-text: #1d4a2a; --success-border: #b5d6ad;
+  --error-bg: #fbeae8; --error-text: #7a1d18; --error-border: #efbdb7;
+}
+.dark [data-sonner-toaster] {
+  --success-bg: #13301f; --success-text: #c4efd0; --success-border: #2a5c3b;
+  --error-bg: #3b1818; --error-text: #ffd0cb; --error-border: #6e2c2c;
+}
+[data-sonner-toast] { align-items: center; }
+[data-sonner-toast] [data-title] { line-height: 1.35; }
+
 /* Splash: hero waits slightly zoomed and soft behind the doors, then eases into focus */
 .splash-pre { transform: scale(1.22); filter: blur(10px); }
 .splash-focus { animation: splash-focus 1.9s cubic-bezier(0.16, 1, 0.3, 1) both; }

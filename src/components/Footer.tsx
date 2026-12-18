@@ -7,9 +7,9 @@ export function Footer() {
   const { t } = useApp()
   return (
     <footer className="bg-deep px-4 pb-28 pt-12 sm:px-6 md:pb-12">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left">
-        <div className="flex items-center gap-4">
-          <Jasmine className="size-10 text-gold" />
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 text-center">
+        <div className="flex flex-col items-center gap-3">
+          <Jasmine className="size-12 text-gold" />
           <div>
             <p className="eyebrow text-gold">{t.footer.with}</p>
             <p className="font-serif text-3xl italic">{t.hero.one} {t.hero.and} {t.hero.two}</p>
