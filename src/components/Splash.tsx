@@ -67,11 +67,11 @@ export function Splash({ phase, onOpen, onDone }: { phase: SplashPhase; onOpen: 
         <LangButton /><ThemeButton />
       </div>
       <motion.div
-        className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6 text-center"
+        className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6 pb-4 pt-16 text-center"
         animate={{ opacity: opening ? 0 : 1, scale: opening ? 0.92 : 1 }}
         transition={{ duration: 0.6 }}
       >
-        <div className="pointer-events-auto flex flex-col items-center">
+        <div className="pointer-events-auto flex max-h-[82svh] w-[min(80vw,24rem)] flex-col items-center overflow-y-auto rounded-t-[999px] rounded-b-3xl border-2 border-gold/70 bg-deep px-6 pb-9 pt-16 shadow-[0_20px_70px_#0008,0_0_0_8px_color-mix(in_oklab,var(--deep)_80%,transparent)]">
           {ready && (
             <>
               <Jasmine className="animate-in fade-in zoom-in-50 fill-mode-both mb-5 size-16 text-gold duration-1000" />
