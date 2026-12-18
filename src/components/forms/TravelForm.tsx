@@ -9,51 +9,42 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Field } from '@/components/Field'
 import { useSubmit } from '@/components/useSubmit'
 import { travelSchema, type TravelValues } from '@/lib/schemas'
+import { useApp } from '@/providers/AppProviders'
 
 export function TravelForm() {
+  const { t } = useApp()
   const { register, control, handleSubmit, reset, formState: { errors } } = useForm<TravelValues>({
     resolver: zodResolver(travelSchema),
     defaultValues: { transport: 'flying', needsStay: false, needsRide: false },
   })
   const { busy, submit } = useSubmit('travel', () => reset())
-
   return (
-    <form onSubmit={handleSubmit(submit)} className="space-y-5">
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Full name" error={errors.name?.message} htmlFor="travel-name"><Input id="travel-name" {...register('name')} /></Field>
-        <Field label="Email" error={errors.email?.message} htmlFor="travel-email"><Input type="email" id="travel-email" {...register('email')} /></Field>
-        <Field label="Arrival date" error={errors.arrival?.message} htmlFor="travel-arrival"><Input type="date" id="travel-arrival" {...register('arrival')} /></Field>
-        <Field label="Departure date" htmlFor="travel-departure"><Input type="date" id="travel-departure" {...register('departure')} /></Field>
+    <form onSubmit={handleSubmit(submit)} className="space-y-6" noValidate>
+      <Field label={t.form.name} error={errors.name?.message} htmlFor="tr-name"><Input id="tr-name" autoComplete="name" className="h-11" {...register('name')} /></Field>
+      <Field label={t.form.contact} error={errors.contact?.message} htmlFor="tr-contact"><Input id="tr-contact" inputMode="email" className="h-11" {...register('contact')} /></Field>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Field label={t.form.arrival} error={errors.arrival?.message} htmlFor="tr-arr"><Input id="tr-arr" type="date" className="h-11" {...register('arrival')} /></Field>
+        <Field label={t.form.departure} htmlFor="tr-dep"><Input id="tr-dep" type="date" className="h-11" {...register('departure')} /></Field>
       </div>
-      <Field label="How are you getting there?" htmlFor="travel-transport">
+      <Field label={t.form.transport} htmlFor="tr-mode">
         <Controller name="transport" control={control} render={({ field }) => (
           <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger id="travel-transport" className="w-48"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="flying">Flying</SelectItem>
-              <SelectItem value="driving">Driving</SelectItem>
-              <SelectItem value="train">Train</SelectItem>
-              <SelectItem value="other">Other</SelectItem>
-            </SelectContent>
+            <SelectTrigger id="tr-mode" className="h-11 w-full sm:w-56"><SelectValue /></SelectTrigger>
+            <SelectContent>{(Object.keys(t.form.transports) as (keyof typeof t.form.transports)[]).map((k) => <SelectItem key={k} value={k}>{t.form.transports[k]}</SelectItem>)}</SelectContent>
           </Select>
         )} />
       </Field>
-      <div className="space-y-3">
-        <Controller name="needsStay" control={control} render={({ field }) => (
-          <div className="flex items-center gap-2">
-            <Checkbox id="stay" checked={field.value} onCheckedChange={(v) => field.onChange(v === true)} />
-            <Label htmlFor="stay">I need help finding accommodation</Label>
-          </div>
-        )} />
-        <Controller name="needsRide" control={control} render={({ field }) => (
-          <div className="flex items-center gap-2">
-            <Checkbox id="ride" checked={field.value} onCheckedChange={(v) => field.onChange(v === true)} />
-            <Label htmlFor="ride">I need a ride to/from the venue</Label>
-          </div>
-        )} />
+      <div className="grid gap-2">
+        {(['needsStay', 'needsRide'] as const).map((n) => (
+          <Controller key={n} name={n} control={control} render={({ field }) => (
+            <Label htmlFor={`tr-${n}`} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border bg-background/50 px-4 py-3 text-sm font-normal has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent">
+              <Checkbox id={`tr-${n}`} checked={field.value} onCheckedChange={(c) => field.onChange(c === true)} />{t.form[n]}
+            </Label>
+          )} />
+        ))}
       </div>
-      <Field label="Anything else we should know?" htmlFor="travel-notes"><Textarea rows={3} id="travel-notes" {...register('notes')} /></Field>
-      <Button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Share travel details'}</Button>
+      <Field label={t.form.notes} htmlFor="tr-notes"><Textarea id="tr-notes" rows={3} {...register('notes')} /></Field>
+      <Button type="submit" size="lg" disabled={busy} className="h-12 w-full rounded-full">{busy ? t.form.sending : t.form.sendTravel}</Button>
     </form>
   )
 }

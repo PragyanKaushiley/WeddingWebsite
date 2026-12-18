@@ -3,9 +3,9 @@
  * One tab per form type (rsvp / travel / message). Setup: see docs/SETUP.md.
  */
 var COLUMNS = {
-  rsvp: ['submittedAt', 'name', 'email', 'attending', 'guests', 'dietary', 'message'],
-  travel: ['submittedAt', 'name', 'email', 'arrival', 'departure', 'transport', 'needsStay', 'needsRide', 'notes'],
-  message: ['submittedAt', 'name', 'email', 'message'],
+  rsvp: ['submittedAt', 'name', 'contact', 'attending', 'events', 'extra', 'extraNames', 'dietary', 'message'],
+  travel: ['submittedAt', 'name', 'contact', 'arrival', 'departure', 'transport', 'needsStay', 'needsRide', 'notes'],
+  message: ['submittedAt', 'name', 'contact', 'message'],
 };
 
 function doPost(e) {

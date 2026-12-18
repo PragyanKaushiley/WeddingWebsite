@@ -4,47 +4,71 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Field } from '@/components/Field'
 import { useSubmit } from '@/components/useSubmit'
+import { allEvents } from '@/config/site'
 import { rsvpSchema, type RsvpValues } from '@/lib/schemas'
+import { useApp } from '@/providers/AppProviders'
 
 export function RsvpForm() {
-  const { register, control, handleSubmit, reset, watch, formState: { errors } } =
-    useForm<RsvpValues>({ resolver: zodResolver(rsvpSchema), defaultValues: { guests: '1' } })
+  const { t } = useApp()
+  const { register, control, handleSubmit, reset, watch, formState: { errors } } = useForm<RsvpValues>({
+    resolver: zodResolver(rsvpSchema),
+    defaultValues: { events: [], extra: '0' },
+  })
   const { busy, submit } = useSubmit('rsvp', () => reset())
   const attending = watch('attending')
+  const extra = Number(watch('extra') ?? 0)
 
   return (
-    <form onSubmit={handleSubmit(submit)} className="space-y-5">
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Full name" error={errors.name?.message} htmlFor="rsvp-name"><Input id="rsvp-name" {...register('name')} /></Field>
-        <Field label="Email" error={errors.email?.message} htmlFor="rsvp-email"><Input type="email" id="rsvp-email" {...register('email')} /></Field>
-      </div>
-      <Field label="Will you be attending?" error={errors.attending?.message}>
+    <form onSubmit={handleSubmit((v) => submit({ ...v, events: v.attending === 'yes' ? v.events.join(', ') : '' }))} className="space-y-6" noValidate>
+      <Field label={t.form.name} error={errors.name?.message} htmlFor="rsvp-name"><Input id="rsvp-name" autoComplete="name" className="h-11" {...register('name')} /></Field>
+      <Field label={t.form.contact} error={errors.contact?.message} htmlFor="rsvp-contact"><Input id="rsvp-contact" autoComplete="email" inputMode="email" className="h-11" {...register('contact')} /></Field>
+      <Field label={t.form.attending} error={errors.attending?.message}>
         <Controller name="attending" control={control} render={({ field }) => (
-          <RadioGroup value={field.value ?? ''} onValueChange={field.onChange} className="flex gap-6">
-            <div className="flex items-center gap-2"><RadioGroupItem value="yes" id="yes" /><Label htmlFor="yes">Joyfully accept</Label></div>
-            <div className="flex items-center gap-2"><RadioGroupItem value="no" id="no" /><Label htmlFor="no">Regretfully decline</Label></div>
+          <RadioGroup value={field.value ?? ''} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-2">
+            {(['yes', 'no'] as const).map((v) => (
+              <Label key={v} htmlFor={`att-${v}`} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border bg-background/50 px-4 py-3 text-sm font-normal transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent">
+                <RadioGroupItem value={v} id={`att-${v}`} />{t.form[v]}
+              </Label>
+            ))}
           </RadioGroup>
         )} />
       </Field>
+
       {attending === 'yes' && (
-        <>
-          <Field label="Number of guests (including you)" htmlFor="rsvp-guests">
-            <Controller name="guests" control={control} render={({ field }) => (
+        <div className="animate-in fade-in slide-in-from-top-3 space-y-6 duration-500">
+          <Field label={t.form.events} error={errors.events?.message}>
+            <Controller name="events" control={control} render={({ field }) => (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {allEvents.map((id) => (
+                  <Label key={id} htmlFor={`ev-${id}`} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border bg-background/50 px-4 py-3 text-sm font-normal transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent">
+                    <Checkbox id={`ev-${id}`} checked={field.value.includes(id)} onCheckedChange={(c) => field.onChange(c === true ? [...field.value, id] : field.value.filter((x) => x !== id))} />
+                    {t.itinerary.events[id].name}
+                  </Label>
+                ))}
+              </div>
+            )} />
+          </Field>
+          <Field label={t.form.extra} htmlFor="rsvp-extra">
+            <Controller name="extra" control={control} render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="rsvp-guests" className="w-32"><SelectValue /></SelectTrigger>
-                <SelectContent>{[1, 2, 3, 4, 5].map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
+                <SelectTrigger id="rsvp-extra" className="h-11 w-28"><SelectValue /></SelectTrigger>
+                <SelectContent>{[0, 1, 2, 3, 4, 5, 6].map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
               </Select>
             )} />
           </Field>
-          <Field label="Dietary requirements" htmlFor="rsvp-dietary"><Textarea rows={2} id="rsvp-dietary" {...register('dietary')} /></Field>
-        </>
+          {extra > 0 && (
+            <Field label={t.form.extraNames} hint={t.form.extraNamesHint} htmlFor="rsvp-names"><Textarea id="rsvp-names" rows={Math.min(extra + 1, 5)} {...register('extraNames')} /></Field>
+          )}
+          <Field label={t.form.dietary} htmlFor="rsvp-diet"><Textarea id="rsvp-diet" rows={2} {...register('dietary')} /></Field>
+        </div>
       )}
-      <Field label="Message for the couple (optional)" htmlFor="rsvp-message"><Textarea rows={3} id="rsvp-message" {...register('message')} /></Field>
-      <Button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send RSVP'}</Button>
+      <Field label={t.form.message} htmlFor="rsvp-msg"><Textarea id="rsvp-msg" rows={3} {...register('message')} /></Field>
+      <Button type="submit" size="lg" disabled={busy} className="h-12 w-full rounded-full">{busy ? t.form.sending : t.form.sendRsvp}</Button>
     </form>
   )
 }
