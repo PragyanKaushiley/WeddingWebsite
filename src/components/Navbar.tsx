@@ -29,7 +29,7 @@ export function Navbar() {
         </a>
         <nav className="hidden items-center gap-6 whitespace-nowrap text-sm text-muted-foreground md:flex lg:gap-8" aria-label="Main">
           {links.slice(1).map((k) => (
-            <a key={k} href={`#${k}`} className="transition-colors hover:text-foreground">{label(k)}</a>
+            <a key={k} href={`#${k}`} className="py-2 transition-colors hover:text-foreground">{label(k)}</a>
           ))}
         </nav>
         <div className="flex items-center justify-self-end gap-1.5">

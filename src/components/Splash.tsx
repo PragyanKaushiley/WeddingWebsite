@@ -30,6 +30,12 @@ export function Splash({ phase, onOpen, onDone }: { phase: SplashPhase; onOpen: 
     root.style.overflow = 'hidden'
     return () => { root.style.overflow = prev }
   }, [phase])
+  useEffect(() => {
+    if (phase !== 'closed') return
+    const on = (e: KeyboardEvent) => { if (e.key === 'Escape') open() }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [phase])
   useEffect(() => { const id = setTimeout(() => setReady(true), 50); return () => clearTimeout(id) }, [])
 
   const open = () => {
@@ -76,11 +82,11 @@ export function Splash({ phase, onOpen, onDone }: { phase: SplashPhase; onOpen: 
             <>
               <Jasmine className="animate-in fade-in zoom-in-50 fill-mode-both mb-5 size-16 text-gold duration-1000" />
               <Badge variant="outline" className="eyebrow animate-in fade-in slide-in-from-bottom-3 fill-mode-both mb-5 border-gold/60 px-3 py-1 text-gold delay-300 duration-700">{t.splash.eyebrow}</Badge>
-              <h1 className="font-serif text-[clamp(2.8rem,13vw,5.5rem)] leading-[1] tracking-[-0.04em]">
+              <p className="font-serif text-[clamp(2.8rem,13vw,5.5rem)] leading-[1] tracking-[-0.04em]">
                 <span className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both block delay-500 duration-1000">{t.hero.one}</span>
                 <span className="animate-in fade-in zoom-in-75 fill-mode-both my-1 block text-[0.5em] italic text-gold delay-700 duration-1000">{t.hero.and}</span>
                 <span className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both block delay-[900ms] duration-1000">{t.hero.two}</span>
-              </h1>
+              </p>
               <p className="eyebrow animate-in fade-in fill-mode-both mt-5 text-muted-foreground delay-[1200ms] duration-1000">{t.hero.date}</p>
               <Button size="lg" onClick={open} autoFocus className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both mt-9 h-12 gap-2 rounded-full px-8 delay-[1500ms] duration-700">
                 <DoorOpen className="size-4" aria-hidden />{t.splash.enter}

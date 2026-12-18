@@ -22,6 +22,8 @@ export default function App() {
   return (
     <>
       {phase !== 'done' && <Splash phase={phase} onOpen={() => setPhase('opening')} onDone={() => setPhase('done')} />}
+      <div inert={phase === 'closed'}>
+      <a href="#home" className="sr-only z-[110] rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{t.nav.skip}</a>
       <ScrollProgress />
       <Navbar />
       <main>
@@ -38,6 +40,7 @@ export default function App() {
       </main>
       <Footer />
       <MobileRsvpBar />
+      </div>
       <Toaster position="top-center" />
     </>
   )

@@ -198,7 +198,7 @@ export function Hero() {
             </Button>
           )}
         </div>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+        <div className="flex flex-wrap gap-2">
           {(Object.keys(SCENES) as SceneId[]).map((id) => {
             const Icon = SCENE_ICON[id]
             return (

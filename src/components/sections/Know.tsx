@@ -48,8 +48,7 @@ export function Know() {
           </Carousel>
           <div className="mt-6 flex items-center justify-center gap-2" role="tablist" aria-label={t.know.swipe}>
             {t.know.cards.map((_, i) => (
-              <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`${i + 1}`} onClick={() => api?.scrollTo(i)}
-                className={cn('h-2 rounded-full transition-all', i === index ? 'w-7 bg-primary' : 'w-2 bg-border')} />
+              <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`${i + 1} / ${t.know.cards.length}`} onClick={() => api?.scrollTo(i)} className="group grid h-6 place-items-center px-2"><span className={cn('block h-2 rounded-full transition-all', i === index ? 'w-7 bg-primary' : 'w-2 bg-border group-hover:bg-muted-foreground/50')} /></button>
             ))}
           </div>
           <p className="mt-3 text-center text-xs text-muted-foreground sm:hidden">{t.know.swipe} →</p>

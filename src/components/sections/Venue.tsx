@@ -21,7 +21,7 @@ export function Venue() {
             <Button size="lg" variant="outline" className="h-12 rounded-full" onClick={() => downloadIcs(t)}><CalendarPlus className="mr-1 size-4" />{t.venue.calendar}</Button>
           </div>
           <p className="mx-auto mt-6 max-w-[42ch] text-sm text-muted-foreground">{t.venue.note}</p>
-          <a href={site.venueUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline">{t.venue.website}<ExternalLink className="size-3.5" /></a>
+          <a href={site.venueUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline">{t.venue.website}<ExternalLink className="size-3.5" /></a>
         </div>
       </Reveal>
     </section>

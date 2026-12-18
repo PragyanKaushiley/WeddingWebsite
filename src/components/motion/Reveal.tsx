@@ -32,7 +32,8 @@ export function SplitWords({ text, className, delay = 0, as: Tag = 'span' }: {
   const words = text.split(' ')
   if (reduce) return <Tag className={className}>{text}</Tag>
   return (
-    <Tag className={className} aria-label={text}>
+    <Tag className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((w, i) => (
         <motion.span
           key={i}

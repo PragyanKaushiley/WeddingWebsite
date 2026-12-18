@@ -28,7 +28,7 @@ export function Invitation() {
           </h2>
           <Reveal delay={0.3}><p className="mt-6 max-w-[38ch] text-lg leading-relaxed text-muted-foreground">{t.invitation.body}</p></Reveal>
           <Reveal delay={0.4}>
-            <a href="#itinerary" className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            <a href="#itinerary" className="group mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
               {t.invitation.link}<ArrowDown className="size-4 transition-transform group-hover:translate-y-1" />
             </a>
           </Reveal>
