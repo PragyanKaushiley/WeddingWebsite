@@ -5,15 +5,13 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from "lucide-react"
-import { useApp } from "@/providers/AppProviders"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme } = useApp()
 
   return (
     <Sonner
-      theme={theme}
+      theme="system"
       className="toaster group"
       position="top-center"
       offset={{ top: 72 }}

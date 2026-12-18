@@ -1,17 +1,13 @@
-# Pranjal & Urvashi: Beneath a Jasmine Moon
+# Wedding website
 
-Mobile-first wedding website. React 19 + Vite + TypeScript + Tailwind v4 + shadcn/ui + motion.
+Blank base: Vite + React 19 + TypeScript + Tailwind v4 + shadcn/ui (components in `src/components/ui`).
 
-- **Themes:** Jasmine Moon (dark) and Jasmine Day (light). Follows the system setting, remembered per guest.
-- **Languages:** English / Hindi toggle (`src/i18n/translations.ts`), with Devanagari fonts.
-- **Animation:** scroll reveals, word-by-word headlines, parallax, drawing timeline line, marquee, animated countdown,
-  and the interactive moonlit couple (bless / flowers / twirl). All respect `prefers-reduced-motion`.
-- **Responses:** RSVP (per-celebration), travel details and messages are saved to a Google Sheet
-  (see [docs/SETUP.md](docs/SETUP.md)); without `VITE_RESPONSES_URL` they go to localStorage for testing.
+The previous design ("Beneath a Jasmine Moon" v1) was removed ahead of a new design. Its copy, animations, fixes and
+decisions are recorded in [docs/archive/jasmine-moon-v1/NOTES.md](docs/archive/jasmine-moon-v1/NOTES.md), and the full
+source is in git history.
 
 ```bash
 npm install && npm run dev
 ```
 
-Edit copy in `src/i18n/translations.ts`, dates/links in `src/config/site.ts`, colours in `src/index.css`.
-Plan: [docs/PLAN.md](docs/PLAN.md).
+`apps-script/Code.gs` is the Google Sheets receiver from the earlier base; its columns match the v1 forms, so adjust them for the new forms. Setup notes: [docs/SETUP.md](docs/SETUP.md).
