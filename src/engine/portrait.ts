@@ -379,14 +379,6 @@ export function createPortrait(canvas, atlas) {
   const rightSleeve='M201 163L212 165L215 187L209 222L209 237H198L199 196Z';
   const forearms=['M109 222L131 221L136 284L117 289Z','M201 224L209 220L214 252L214 287L198 284Z'];
   const armsUp=['M40 177L77 181L87 192L81 207L37 201Z','M370 199L411 201L458 182V207L410 219L382 218L375 215Z'];
-  // A rounded cap of the same fabric or skin, painted over a joint so a bent limb
-  // keeps a smooth outer elbow instead of two slabs meeting at a corner.
-  function octagon(cx,cy,r){
-    const k=r*.4142;
-    const pts=[[cx-k,cy-r],[cx+k,cy-r],[cx+r,cy-k],[cx+r,cy+k],[cx+k,cy+r],[cx-k,cy+r],[cx-r,cy+k],[cx-r,cy-k]];
-    return 'M'+pts.map(([x,y])=>Math.round(x)+' '+Math.round(y)).join('L')+'Z';
-  }
-  const brideElbowCaps=[octagon(219,243,9),octagon(296,243,9)];
   // Interpolate the projected length and angle of a rotating limb. The
   // projected length shortens as the joint turns towards the camera.
   function pivot(p,dx,dy,tx,ty,u,depth=0){
@@ -479,7 +471,6 @@ export function createPortrait(canvas, atlas) {
           if(join)wrist.x=257+sign*(7+4*sin(PI*join));
           wrist.y+=g.sleeve;
           bone(i?'M289 222H306L303 243L287 246Z':'M211 221H228L230 241L216 245Z',0,i?297:219,218,i?295:220,241,upper,elbow,1,reach);
-          at(elbow.x,elbow.y,i?296:219,243,1,()=>piece(brideElbowCaps[i],0,reach));
           if(i && open) {
             bone(armsUp[1],7,382,210,419,207,elbow,{x:mix(elbow.x,wrist.x,.83),y:mix(elbow.y,wrist.y,.83)},1,reach);
             continue;
@@ -494,11 +485,6 @@ export function createPortrait(canvas, atlas) {
             piece('M185 218L201 217L194 211L220 214V227L197 228L185 223Z',7,reach);
           },PI+.78-.15*g.palm);
         }
-      }
-      if(move) {
-        // The painted puff sleeves stay in front of where the raised arms emerge.
-        piece('M284 203L303 203L315 214L316 224L306 226L296 224L286 225Z',0,reach);
-        piece('M205 214L214 203L231 203L231 225L222 224L212 226L205 224Z',0,reach);
       }
       depth=15;ctx.translate(0,settle);
       piece('M212 204L238 203L254 184L274 201L300 207L312 223L309 247L290 253L268 242L243 242L218 252L209 241Z',2,ease((join-.8)/.2));
