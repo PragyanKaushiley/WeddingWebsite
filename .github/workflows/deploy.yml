@@ -1,0 +1,51 @@
+# Builds the site and puts it live on Cloudflare Pages whenever the default
+# branch changes, for example when a pull request from cloud Claude is merged.
+# It needs two repository secrets: CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit)
+# and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy
+
+on:
+  push:
+    branches: [claude/festive-hamilton-3xug9z]
+  # Adds a "Run workflow" button on the Actions page.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, so an older build never lands on top of a newer one.
+concurrency:
+  group: deploy
+
+jobs:
+  deploy:
+    # A manual run from another branch must not replace the live site.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Deploy to Cloudflare Pages
+        # "main" is what Cloudflare calls the live version. It is not a Git branch.
+        run: npx -y wrangler@4.40.3 pages deploy dist --project-name pranjal-weds-urvashi --branch main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Check that the new version is live
+        run: |
+          script=$(basename dist/assets/index-*.js)
+          for attempt in $(seq 1 12); do
+            if curl -fsS https://pranjal-weds-urvashi.pages.dev/ | grep -q "$script"; then
+              echo "Live: $script"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The live site is not serving $script yet"
+          exit 1
