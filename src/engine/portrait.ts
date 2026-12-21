@@ -378,6 +378,7 @@ export function createPortrait(canvas, atlas) {
   const leftSleeve='M115 161L128 167Q140 189 131 230L112 243L103 216Z';
   const rightSleeve='M201 163L212 165L215 187L209 222L209 237H198L199 196Z';
   const forearms=['M109 222L131 221L136 284L117 289Z','M201 224L209 220L214 252L214 287L198 284Z'];
+  const armOut='M362 199L370 199L411 201L458 182V207L410 219L382 218L362 214Z';
   const armsUp=['M40 177L77 181L87 192L81 207L37 201Z','M370 199L411 201L458 182V207L410 219L382 218L375 215Q362 207 370 199Z'];
   // Interpolate the projected length and angle of a rotating limb. The
   // projected length shortens as the joint turns towards the camera.
@@ -464,6 +465,13 @@ export function createPortrait(canvas, atlas) {
         for (const i of [0,1]) {
           const sign=i?1:-1;
           const upper={x:257+sign*39,y:218+g.shoulder};
+          if(i && open) {
+            // Her raised arm swings from the shoulder as one continuous piece,
+            // so the swing has no elbow joint to break.
+            const v=pivot({x:0,y:0},-32,53,60,-6,move);
+            bone(armOut,7,362,207,427,205,upper,{x:upper.x+v.x,y:upper.y+v.y+g.sleeve},1,reach);
+            continue;
+          }
           const elbow=pivot(upper,0,23,i&&open?20:0,i&&open?1:23,g.lead);
           // Her hands start clasped. Unfold outwards, then turn the palm.
           const wrist=pivot(elbow,-sign*32,30,open&&i?40:-sign*32,
