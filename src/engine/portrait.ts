@@ -2,7 +2,7 @@
 // Project the painted costume pieces onto articulated joints. World units are
 // portrait pixels at the final mark. +Z is towards the guest, Y is down.
 export function createPortrait(canvas, atlas) {
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');
   const size = 459;
   // Eye-level lens. The terrace carries the change in depth.
   const focal = 1680, horizon = 136, ground = 449;
@@ -20,7 +20,16 @@ export function createPortrait(canvas, atlas) {
   // Detached and review canvases use the same matrices for direct drawing.
   const live=canvas.id==='couple-canvas' && window.ResizeObserver;
   const layers=new Map();
-  let pixelScale=1,frameNumber=0,shadeIndex=0,depth=0;
+  let pixelScale=1,frameNumber=0,shadeIndex=0,depth=0,group='ground';
+  // Shadows, the articulated rig and the photographed poses each live in
+  // their own container, so the rig can dissolve as one flat picture.
+  const groups={};
+  if(live)for(const [name,z] of [['ground',0],['rig',1],['pose',2]]){
+    const node=document.createElement('div');
+    node.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:'+z;
+    node.setAttribute('aria-hidden','true');
+    canvas.before(node);groups[name]=node;
+  }
   if(live){
     const resize=width=>{
       pixelScale=width/size;
@@ -64,9 +73,10 @@ export function createPortrait(canvas, atlas) {
       }
       node.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;width:'+(X-x)+'px;height:'+(Y-y)+'px;z-index:'+depth;
       node.setAttribute('aria-hidden','true');
-      canvas.before(node);
-      layer={node,x,y};layers.set(key,layer);
+      groups[group].append(node);
+      layer={node,x,y,z:depth};layers.set(key,layer);
     }
+    if(layer.z!==depth){layer.node.style.zIndex=depth;layer.z=depth}
     layer.matrix=ctx.getTransform();layer.frame=frameNumber;
     layer.node.style.opacity=alpha;place(layer);
   }
@@ -378,8 +388,7 @@ export function createPortrait(canvas, atlas) {
   const leftSleeve='M115 161L128 167Q140 189 131 230L112 243L103 216Z';
   const rightSleeve='M201 163L212 165L215 187L209 222L209 237H198L199 196Z';
   const forearms=['M109 222L131 221L136 284L117 289Z','M201 224L209 220L214 252L214 287L198 284Z'];
-  const armOut='M362 199L370 199L411 201L458 182V207L410 219L382 218L362 214Z';
-  const armsUp=['M40 177L77 181L87 192L81 207L37 201Z','M370 199L411 201L458 182V207L410 219L382 218L375 215Q362 207 370 199Z'];
+  const armsUp=['M40 177L77 181L87 192L81 207L37 201Z','M370 199L411 201L458 182V207L410 219L382 218L375 215Z'];
   // Interpolate the projected length and angle of a rotating limb. The
   // projected length shortens as the joint turns towards the camera.
   function pivot(p,dx,dy,tx,ty,u,depth=0){
@@ -465,25 +474,18 @@ export function createPortrait(canvas, atlas) {
         for (const i of [0,1]) {
           const sign=i?1:-1;
           const upper={x:257+sign*39,y:218+g.shoulder};
-          if(i && open) {
-            // Her raised arm swings from the shoulder as one continuous piece,
-            // so the swing has no elbow joint to break.
-            const v=pivot({x:0,y:0},-32,53,60,-6,move);
-            bone(armOut,7,362,207,427,205,upper,{x:upper.x+v.x,y:upper.y+v.y+g.sleeve},1,reach);
-            continue;
-          }
           const elbow=pivot(upper,0,23,i&&open?20:0,i&&open?1:23,g.lead);
           // Her hands start clasped. Unfold outwards, then turn the palm.
           const wrist=pivot(elbow,-sign*32,30,open&&i?40:-sign*32,
             join?-25:i?-7:24,move,join?6:0);
           if(join)wrist.x=257+sign*(7+4*sin(PI*join));
           wrist.y+=g.sleeve;
-          bone(i?'M289 224Q297 217 306 222L303 243Q295 253 287 246Z':'M211 223Q219 216 228 221L230 241Q223 253 216 245Z',0,i?297:219,218,i?295:220,241,upper,elbow,1,reach);
+          bone(i?'M289 222H306L303 243L287 246Z':'M211 221H228L230 241L216 245Z',0,i?297:219,218,i?295:220,241,upper,elbow,1,reach);
           if(i && open) {
             bone(armsUp[1],7,382,210,419,207,elbow,{x:mix(elbow.x,wrist.x,.83),y:mix(elbow.y,wrist.y,.83)},1,reach);
             continue;
           }
-          bone(i?'M288 236Q296 226 304 241L299 249L270 276L259 265Z':'M211 243Q216 229 225 234L253 264L243 274L217 254Z',0,i?295:220,241,i?265:249,271,elbow,wrist,1,reach);
+          bone(i?'M288 234L304 241L299 249L270 276L259 265Z':'M211 241L225 234L253 264L243 274L217 254Z',0,i?295:220,241,i?265:249,271,elbow,wrist,1,reach);
           if(join) at(wrist.x,wrist.y,i?264:250,215,1,()=>{
             piece(i?'M257 185L269 215L264 222L257 216Z':'M257 184L257 216L248 221L247 215Z',2,reach);
           },-sign*Math.atan2(Math.max(0,sign*(wrist.x-257)-7),31));
@@ -497,6 +499,49 @@ export function createPortrait(canvas, atlas) {
       depth=15;ctx.translate(0,settle);
       piece('M212 204L238 203L254 184L274 201L300 207L312 223L309 247L290 253L268 242L243 242L218 252L209 241Z',2,ease((join-.8)/.2));
     });
+  }
+
+  // Gestures use the painted poses themselves, so every elbow, wrist and
+  // finger is exactly as it was painted. Each pose is cut into the groom and
+  // the bride along the gap between them, and both people dissolve from
+  // pose to pose with their bodies registered on top of each other.
+  const poses={
+    1:['M184 457L190 400L195 360L204 300L206 292L206 93L105 93L105 457Z',
+      'M205 292L203 300L194 360L189 400L183 456L355 456L355 93L205 93Z'],
+    2:['M185 457L188 420L198 340L206 300L207 292L207 95L104 95L104 457Z',
+      'M206 292L205 300L197 340L187 420L184 456L351 456L351 95L206 95Z'],
+    3:['M187 457L190 420L195 380L201 340L209 300L211 292L211 103L103 103L103 457Z',
+      'M210 292L208 300L200 340L194 380L189 420L186 456L353 456L353 103L210 103Z'],
+    5:['M177 457L184 400L189 370L193 350L198 330L204 312L204 96L95 96L95 457Z',
+      'M203 312L197 330L192 350L188 370L183 400L176 456L361 456L361 96L203 96Z'],
+    6:['M203 457L203 311L217 306L217 258L223 236L233 233L235 204L235 93L57 93L57 457Z',
+      'M234 204L232 232L222 235L216 258L216 305L202 310L202 456L400 456L400 93L234 93Z'],
+    7:['M206 457L206 231L182 229L182 208L215 208L219 191L241 189L241 93L0 93L0 457Z',
+      'M459 93L240 93L240 188L218 190L214 207L181 207L181 230L205 232L205 456L459 456Z'],
+  };
+  // Horizontal position of each person in a pose, relative to the rest pose.
+  const native=[{1:2,2:-2,3:-1,5:-13,6:-2,7:-17},{1:2,2:-1,3:0,5:-5,6:38,7:60}];
+  const RIG=-1;
+  // [start, end, from, to] in action time. Between steps the last pose holds.
+  const timeline={
+    bless:[[.05,.13,RIG,1],[.13,.22,1,2],[.34,.44,2,3],[.62,.72,3,2],[.78,.86,2,1],[.86,.95,1,RIG]],
+    flowers:[[.04,.11,RIG,5],[.11,.19,5,6],[.19,.27,6,7],[.64,.72,7,6],[.72,.80,6,5],[.80,.89,5,RIG]]
+  };
+  function step(steps,t){
+    let hold=RIG;
+    for(const [start,end,from,to] of steps){
+      if(t<start)break;
+      if(t<end)return {from,to,u:(t-start)/(end-start)};
+      hold=to;
+    }
+    return {from:hold,to:hold,u:0};
+  }
+  function person(frame,who,x,y,alpha){
+    if(frame===RIG||alpha<=0)return;
+    ctx.save();
+    ctx.translate(x-native[who][frame],y);
+    piece(poses[frame][who],frame,alpha);
+    ctx.restore();
   }
 
   // Continuously sampled in seconds. Rib cage and cuffs have different
@@ -525,49 +570,64 @@ export function createPortrait(canvas, atlas) {
     const walking=action==='walk';
     const phase=walking?strideTime(t):1;
     const a=gait(phase,false),b=gait(phase,true);
-    const blessing=action==='bless', flowers=action==='flowers';
     // A single approach for both portraits. Keep their different step
     // timings below the waist and at the cuffs, without two competing zooms.
     a.z=b.z=(a.z+b.z)*.5;
-    let m=0,f=0,hisHands=0,herHands=0;
-    // Offsets are in real seconds, tapered at both ends to ensure that
-    // changing action does not change the displayed pose on the boundary.
-    function chain(g,keys,duration){
-      const window=ease(t/.09)*ease((1-t)/.12);
-      const at=delta=>curve(limit(t+delta*window/duration),keys);
-      g.lead=at(.076);
-      g.palm=at(-.055);
-      g.weight=at(.118);
-      return at(0);
-    }
     a.lead=b.lead=a.palm=b.palm=a.weight=b.weight=0;
-    if(blessing) {
-      // Let the hands carry the greeting, without tilting the portraits.
-      m=chain(a,[0,0,.05,.035,.18,.62,.309,1,.69,1,.845,.38,1,0],blessing?3.35:4.15);
-      f=chain(b,[0,0,.098,.024,.225,.64,.345,1,.644,1,.797,.45,.958,0],blessing?3.35:4.15);
-      // Relax the joined palms after contact. Keep the neckline still.
-      hisHands=curve(t,[0,0,.27,0,.35,-.6,.63,1.4,.77,0]);
-      herHands=curve(t,[0,0,.31,0,.397,-.45,.61,1.1,.71,0]);
-    }
-    if(flowers) {
-      // A single reach each, followed by a slower release.
-      m=chain(a,[0,0,.11,.035,.256,.62,.416,.944,.622,.91,.759,.72,.91,.166,1,0],blessing?3.35:4.15);
-      f=chain(b,[0,0,.069,.046,.205,.56,.365,.96,.57,.925,.703,.75,.866,.17,.971,0],blessing?3.35:4.15);
-    }
-    balance(a,false,seconds,flowers?a.weight:0);
-    balance(b,true,seconds,flowers?b.weight:0);
-    for (const g of [a,b]) {
+    balance(a,false,seconds,0);
+    balance(b,true,seconds,0);
+    const steps=timeline[action];
+    const {from,to,u}=steps?step(steps,t):{from:RIG,to:RIG,u:0};
+    // The incoming picture is opaque before the outgoing one fades, so the
+    // registered bodies never turn translucent in the middle of a change.
+    const incoming=from===to?1:ease(u/.55), outgoing=from===to?1:1-ease((u-.35)/.55);
+    // Both people step apart for the open arms, and back to the rest marks.
+    const apart=action==='flowers'?ease((t-.11)/.16)*ease((.8-t)/.16):0;
+    const slide=[native[0][7]*apart,native[1][7]*apart];
+    group='ground';
+    shadeIndex=0;
+    for (const [i,g] of [[0,a],[1,b]]) {
       const foot=project(g.x,ground,g.z);
-      shadow(foot.x,foot.y,105*foot.s,12*foot.s,.3);
+      shadow(foot.x+slide[i],foot.y,105*foot.s,12*foot.s,.3);
     }
     for(const l of a.legs) {
       const foot=project(l.x,ground,l.z);
-      shadow(foot.x,foot.y,21*foot.s,5*foot.s,.62-l.lift*.042);
+      shadow(foot.x+slide[0],foot.y,21*foot.s,5*foot.s,.62-l.lift*.042);
     }
-    depth=1;skirt(b,walking?0:f);
-    depth=2;leg(a,0);leg(a,1);
-    depth=3;groom(a,blessing?m:0,flowers?m:0,hisHands);
-    depth=10;bride(b,blessing?f:0,flowers?f:0,herHands);
+    const rig=from===RIG?outgoing:to===RIG?incoming:0;
+    const photos=()=>{
+      group='pose';
+      for(const who of [0,1]){
+        const g=who?b:a;
+        // Outgoing pose first, the incoming pose over it.
+        [[from,outgoing],[to,incoming]].forEach(([frame,alpha],k)=>{
+          if(k||from!==to){depth=who*2+k+1;person(frame,who,slide[who]+g.ribs,g.breath,alpha)}
+        });
+      }
+    };
+    const drawRig=()=>{
+      group='rig';
+      depth=1;skirt(b,0);
+      depth=2;leg(a,0);leg(a,1);
+      depth=3;groom(a,0,0,0);
+      depth=10;bride(b,0,0,0);
+    };
+    if(rig>=1)drawRig();
+    else if(rig<=0)photos();
+    else if(live){
+      // The rig rises above the poses when it is the incoming picture.
+      groups.rig.style.zIndex=to===RIG?3:1;
+      drawRig();photos();
+    }else{
+      // Flatten the rig first, so its overlapping pieces fade as one.
+      const main=ctx,flat=document.createElement('canvas');
+      flat.width=canvas.width;flat.height=canvas.height;
+      ctx=flat.getContext('2d');ctx.setTransform(main.getTransform());
+      drawRig();ctx=main;
+      const paste=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=rig;ctx.drawImage(flat,0,0);ctx.restore()};
+      if(to===RIG){photos();paste()}else{paste();photos()}
+    }
+    if(live)groups.rig.style.opacity=rig>=1?1:rig;
     if(live)for(const layer of layers.values()){
       if(layer.frame===frameNumber-1)layer.node.style.opacity='0';
     }
