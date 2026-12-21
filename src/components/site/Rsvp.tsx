@@ -21,6 +21,9 @@ export function Rsvp() {
   const withGuests = attending && partyType === 'with-guests'
   const whatsapp = 'https://wa.me/' + c.whatsapp.number
 
+  /** Also escape ! ' ( ) *, as the original's hand-written reply link did. */
+  const encodeStrict = (text: string) => encodeURIComponent(text).replace(/[!'()*]/g, (ch) => '%' + ch.charCodeAt(0).toString(16).toUpperCase())
+
   /** Reject names that are only spaces, as the original form did. */
   const checkName = (input: HTMLInputElement) => input.setCustomValidity(input.value && !input.value.trim() ? l.nameError : '')
 
@@ -83,7 +86,7 @@ export function Rsvp() {
                   ref={countInput} value={guestCount}
                   onChange={(e) => { setGuestCount(e.target.value); setValidCount(e.target.validity.valid ? e.target.valueAsNumber : 0) }} />
                 <div className="rsvp-names">
-                  {Array.from({ length: validCount }, (_, i) => (
+                  {Array.from({ length: withGuests ? validCount : 0 }, (_, i) => (
                     <div key={i}>
                       <label htmlFor={`guest-name-${i + 1}`}>{fill(l.guestName, { n: i + 1 })}</label>
                       <input id={`guest-name-${i + 1}`} name="guestName" type="text" maxLength={100} required value={guestNames[i] ?? ''}
@@ -97,7 +100,7 @@ export function Rsvp() {
             <p className="rsvp-result" role="status">{result && <>{result.text}<p>{result.draft}</p></>}</p>
           </form>
           <p className="wa-fallback">
-            <a href={whatsapp + '?text=' + encodeURIComponent(c.whatsapp.fallbackText)} target="_blank" rel="noreferrer">{c.whatsapp.label}</a><br />{c.whatsapp.display}
+            <a href={whatsapp + '?text=' + encodeStrict(c.whatsapp.fallbackText)} target="_blank" rel="noreferrer">{c.whatsapp.label}</a><br />{c.whatsapp.display}
           </p>
         </div>
       </div>

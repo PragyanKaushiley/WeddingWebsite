@@ -179,7 +179,7 @@ export const defaultContent: SiteContent = {
       display: '+91 94283 31097',
       label: 'Write your own WhatsApp reply',
       fallbackText:
-        'Namaste! I’m writing about Pranjal & Urvashi’s wedding in Saharanpur on 10–11 February 2027.\nMy name is …\nI can / can’t attend.\nGuests attending (including me) …\nNames …',
+        'Namaste! I\'m writing about Pranjal & Urvashi’s wedding in Saharanpur on 10–11 February 2027.\nMy name is …\nI can / can’t attend.\nGuests attending (including me) …\nNames …',
     },
     labels: {
       guestDetails: 'Guest details',
