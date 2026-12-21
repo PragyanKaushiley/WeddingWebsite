@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { useContent } from '@/content/ContentProvider'
 import { createPortrait } from '@/engine/portrait'
 import { openDrapes } from '@/engine/drapes'
+import { createGestures, type Gestures } from '@/engine/gestures'
 import couplePoses from '@/assets/couple-poses.webp'
 import { IntroContext, Petals, useMotion } from './motion'
 import { PaintedSection } from './PaintedSection'
@@ -39,6 +40,7 @@ export function Hero() {
     let current: { action: Action; time: number } | null | undefined
     let queued: Action | null | undefined
     let last: Action | undefined
+    let gestures: Gestures | undefined
     let raf = 0, inView = true, elapsed = 0, tickTime: number | undefined, opening = false
 
     const requestFrame = () => {
@@ -50,6 +52,7 @@ export function Hero() {
       setShower(0)
       stage.dataset.action = 'rest'
       controls.forEach((btn) => btn.setAttribute('aria-pressed', 'false'))
+      gestures?.prepare()
     }
     function animate(now: number) {
       raf = 0
@@ -123,18 +126,19 @@ export function Hero() {
     const hideIntro = () => { if (intro.current) intro.current.hidden = true }
     function ready() {
       if (!image.naturalWidth || draw) return
-      draw = createPortrait(canvas, image)
+      gestures = createGestures(canvas)
+      draw = createPortrait(canvas, image, gestures)
       const enter = !isPaused && !document.hidden && hero.getBoundingClientRect().bottom > 0
       draw!('walk', enter ? 0 : 1)
       stage.classList.add('ready')
       setReady(true)
-      if (!enter) { hideIntro(); requestFrame(); return }
+      if (!enter) { hideIntro(); gestures.prepare(); requestFrame(); return }
       opening = true
       const reveal = () => {
         if (!opening) return
         opening = false
         if (!isPaused && !document.hidden && scrollY < innerHeight * 0.7) play('walk')
-        else { draw!('rest', 1); requestFrame() }
+        else { draw!('rest', 1); gestures?.prepare(); requestFrame() }
       }
       try { openDrapes(intro.current, reveal) }
       catch { hideIntro(); reveal() }
@@ -145,6 +149,7 @@ export function Hero() {
 
     return () => {
       cancelAnimationFrame(raf)
+      gestures?.dispose()
       document.removeEventListener('visibilitychange', visibility)
       watcher.disconnect()
       image.removeEventListener('error', hideIntro)

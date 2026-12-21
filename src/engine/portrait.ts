@@ -1,7 +1,9 @@
 // @ts-nocheck: rendering engine ported verbatim from the original design; the React layer around it is typed.
 // Project the painted costume pieces onto articulated joints. World units are
 // portrait pixels at the final mark. +Z is towards the guest, Y is down.
-export function createPortrait(canvas, atlas) {
+// The gestures are drawn by gestures.ts. The painted poses at the end of this
+// file stand in for them where WebGL is not available.
+export function createPortrait(canvas, atlas, gestures) {
   let ctx = canvas.getContext('2d');
   const size = 459;
   // Eye-level lens. The terrace carries the change in depth.
@@ -560,6 +562,21 @@ export function createPortrait(canvas, atlas) {
     g.ribs+=(live?.39*sway(seconds-.094):0)+offset*.59;
   }
 
+  function drawRig(a,b){
+    group='rig';
+    depth=1;skirt(b,0);
+    depth=2;leg(a,0);leg(a,1);
+    depth=3;groom(a,0,0,0);
+    depth=10;bride(b,0,0,0);
+  }
+  // Clear whatever was drawn last frame and not in this one.
+  function sweep(){
+    if(live)for(const layer of layers.values()){
+      if(layer.frame===frameNumber-1)layer.node.style.opacity='0';
+    }
+  }
+
+  let fluid=false,lastTime=1;
   return function render(action,t,seconds) {
     ctx.setTransform(1,0,0,1,0,0);
     if(live){frameNumber++;shadeIndex=depth=0}
@@ -577,6 +594,24 @@ export function createPortrait(canvas, atlas) {
     balance(a,false,seconds,0);
     balance(b,true,seconds,0);
     const steps=timeline[action];
+    // Choose at the start of a gesture and keep to it until the end.
+    if(!steps||t<lastTime||t===.5)fluid=!!(live&&steps&&gestures?.ready);
+    else if(fluid&&!gestures.ready)fluid=false;
+    lastTime=steps?t:1;
+    if(fluid){
+      const covered=gestures.draw(action,t,seconds??0,a,b);
+      if(covered<1){
+        drawRig(a,b);
+        groups.rig.style.zIndex=1;groups.rig.style.opacity=1;
+      }else groups.rig.style.opacity=0;
+      const [his,hers,feet]=gestures.steps(action,t);
+      group='ground';depth=0;
+      shadow(a.x+his,ground,105,12,.3);shadow(b.x+hers,ground,105,12,.3);
+      a.legs.forEach((l,i)=>shadow(l.x+feet[i].x,ground,21,5,.62-feet[i].lift*.042));
+      sweep();
+      return;
+    }
+    gestures?.hide();
     const {from,to,u}=steps?step(steps,t):{from:RIG,to:RIG,u:0};
     // The incoming picture is opaque before the outgoing one fades, so the
     // registered bodies never turn translucent in the middle of a change.
@@ -605,31 +640,22 @@ export function createPortrait(canvas, atlas) {
         });
       }
     };
-    const drawRig=()=>{
-      group='rig';
-      depth=1;skirt(b,0);
-      depth=2;leg(a,0);leg(a,1);
-      depth=3;groom(a,0,0,0);
-      depth=10;bride(b,0,0,0);
-    };
-    if(rig>=1)drawRig();
+    if(rig>=1)drawRig(a,b);
     else if(rig<=0)photos();
     else if(live){
       // The rig rises above the poses when it is the incoming picture.
       groups.rig.style.zIndex=to===RIG?3:1;
-      drawRig();photos();
+      drawRig(a,b);photos();
     }else{
       // Flatten the rig first, so its overlapping pieces fade as one.
       const main=ctx,flat=document.createElement('canvas');
       flat.width=canvas.width;flat.height=canvas.height;
       ctx=flat.getContext('2d');ctx.setTransform(main.getTransform());
-      drawRig();ctx=main;
+      drawRig(a,b);ctx=main;
       const paste=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=rig;ctx.drawImage(flat,0,0);ctx.restore()};
       if(to===RIG){photos();paste()}else{paste();photos()}
     }
     if(live)groups.rig.style.opacity=rig>=1?1:rig;
-    if(live)for(const layer of layers.values()){
-      if(layer.frame===frameNumber-1)layer.node.style.opacity='0';
-    }
+    sweep();
   };
 }
