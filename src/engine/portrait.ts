@@ -378,7 +378,7 @@ export function createPortrait(canvas, atlas) {
   const leftSleeve='M115 161L128 167Q140 189 131 230L112 243L103 216Z';
   const rightSleeve='M201 163L212 165L215 187L209 222L209 237H198L199 196Z';
   const forearms=['M109 222L131 221L136 284L117 289Z','M201 224L209 220L214 252L214 287L198 284Z'];
-  const armsUp=['M40 177L77 181L87 192L81 207L37 201Z','M370 199L411 201L458 182V207L410 219L382 218L375 215Z'];
+  const armsUp=['M40 177L77 181L87 192L81 207L37 201Z','M370 199L411 201L458 182V207L410 219L382 218L375 215Q362 207 370 199Z'];
   // Interpolate the projected length and angle of a rotating limb. The
   // projected length shortens as the joint turns towards the camera.
   function pivot(p,dx,dy,tx,ty,u,depth=0){
@@ -470,12 +470,12 @@ export function createPortrait(canvas, atlas) {
             join?-25:i?-7:24,move,join?6:0);
           if(join)wrist.x=257+sign*(7+4*sin(PI*join));
           wrist.y+=g.sleeve;
-          bone(i?'M289 222H306L303 243L287 246Z':'M211 221H228L230 241L216 245Z',0,i?297:219,218,i?295:220,241,upper,elbow,1,reach);
+          bone(i?'M289 224Q297 217 306 222L303 243Q295 253 287 246Z':'M211 223Q219 216 228 221L230 241Q223 253 216 245Z',0,i?297:219,218,i?295:220,241,upper,elbow,1,reach);
           if(i && open) {
             bone(armsUp[1],7,382,210,419,207,elbow,{x:mix(elbow.x,wrist.x,.83),y:mix(elbow.y,wrist.y,.83)},1,reach);
             continue;
           }
-          bone(i?'M288 234L304 241L299 249L270 276L259 265Z':'M211 241L225 234L253 264L243 274L217 254Z',0,i?295:220,241,i?265:249,271,elbow,wrist,1,reach);
+          bone(i?'M288 236Q296 226 304 241L299 249L270 276L259 265Z':'M211 243Q216 229 225 234L253 264L243 274L217 254Z',0,i?295:220,241,i?265:249,271,elbow,wrist,1,reach);
           if(join) at(wrist.x,wrist.y,i?264:250,215,1,()=>{
             piece(i?'M257 185L269 215L264 222L257 216Z':'M257 184L257 216L248 221L247 215Z',2,reach);
           },-sign*Math.atan2(Math.max(0,sign*(wrist.x-257)-7),31));
