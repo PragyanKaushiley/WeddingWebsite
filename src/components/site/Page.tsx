@@ -50,6 +50,13 @@ export function Page() {
   const shown = layout.filter((section) => section.visible && sectionRegistry[section.type])
   usePageMotion(bar, shown.map((s) => s.id).join())
 
+  /* The sections render after the browser has already looked for the #fragment,
+     so a shared link such as /#rsvp has to be scrolled to here. */
+  useEffect(() => {
+    const id = location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   useEffect(() => {
     document.title = content.seo.title
     document.querySelector('meta[name=description]')?.setAttribute('content', content.seo.description)

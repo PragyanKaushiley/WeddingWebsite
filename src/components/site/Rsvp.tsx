@@ -97,7 +97,7 @@ export function Rsvp() {
               </fieldset>
             </fieldset>
             <button className="button button-lilac" type="submit">{l.submit} <span aria-hidden="true">→</span></button>
-            <p className="rsvp-result" role="status">{result && <>{result.text}<p>{result.draft}</p></>}</p>
+            <div className="rsvp-result" role="status">{result && <><p>{result.text}</p><p>{result.draft}</p></>}</div>
           </form>
           <p className="wa-fallback">
             <a href={whatsapp + '?text=' + encodeStrict(c.whatsapp.fallbackText)} target="_blank" rel="noreferrer">{c.whatsapp.label}</a><br />{c.whatsapp.display}

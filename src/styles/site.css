@@ -44,7 +44,7 @@ nav a:hover::after,nav a:focus-visible::after{transform:scaleX(1)}
 .motion-toggle,.replay{width:44px;height:44px;display:grid;place-items:center;justify-self:end;border-radius:50%}
 .motion-toggle svg{width:36px;height:36px;padding:8px;border-radius:50%;border:1px solid #ebc58196;color:var(--gold-light)}
 .motion-toggle:hover svg,.replay:hover{background:#fff2dc1a}
-.motion-toggle[aria-pressed=true] .pause,.motion-toggle[aria-pressed=false] .play{display:none}
+.motion-toggle[data-paused=true] .pause,.motion-toggle[data-paused=false] .play{display:none}
 
 /* The architecture, lettering and ground share a height-based composition. */
 .painted-section{position:relative;isolation:isolate}
@@ -387,7 +387,7 @@ html.still{scroll-behavior:auto}
  .wrap{width:89%}
  .invitation-grid,.venue-grid,.rsvp-inner,.schedule-columns{gap:5%}
  .day-heading{gap:12px}
- .day-heading .eyebrow{font-size:10px}
+ .day-heading .eyebrow{font-size:11px}
  .day li{grid-template-columns:75px 1fr;gap:10px}
  .airport-card summary,.airport-details{padding-inline:15px}
  .rsvp-card{padding:24px}
@@ -403,8 +403,8 @@ html.still{scroll-behavior:auto}
  .hero{height:clamp(495px,calc(100svh - var(--nav) - var(--actions)),880px)}
  .hero-copy{height:28%;top:18.5%;gap:2.2cqh}
  h1{font-size:min(12.75vw,14.5cqh)}
- .engraved{font-size:clamp(10px,2.7vw,13px);gap:13px}
- .date{margin-top:0;font-size:clamp(10px,2.75vw,14px);letter-spacing:.115em}
+ .engraved{font-size:clamp(11px,2.7vw,13px);gap:13px}
+ .date{margin-top:0;font-size:clamp(11px,2.75vw,14px);letter-spacing:.1em}
  .date span{margin:0 6px;width:5px;height:5px}
  .hero-soften{background:radial-gradient(ellipse 70% 20% at 50% 34%,#fff0d999,transparent)}
  .portrait-stage{height:min(58%,118vw)}
@@ -421,7 +421,7 @@ html.still{scroll-behavior:auto}
  .schedule-heading h2{font-size:clamp(44px,11vw,62px)}
  .schedule-heading>p:last-child,.day li p{font-size:14px}
  .day-heading{gap:16px}
- .day-heading .eyebrow{font-size:10px;letter-spacing:.075em}
+ .day-heading .eyebrow{font-size:11px;letter-spacing:.075em}
  .day li{padding-block:17px;gap:10px}
  .event-time{font-size:14px}
  .day h4{font-size:29px}
@@ -442,7 +442,7 @@ html.still{scroll-behavior:auto}
  .day-number{font-size:36px}
  .day-heading{gap:12px}
  .day-heading h3{font-size:25px}
- .day-heading .eyebrow{font-size:9px}
+ .day-heading .eyebrow{font-size:11px}
  .rsvp-card{padding:15px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -468,7 +468,7 @@ html.still{scroll-behavior:auto}
 .clock-ornament:after{transform:rotate(180deg)}
 .countdown h2{font-size:clamp(26px,3.25vw,44px);letter-spacing:-.03em;margin-top:12px}
 .countdown em{white-space:nowrap}
-.clock{display:grid;grid-template-columns:repeat(4,1fr);margin:26px auto 0;max-width:565px;font:600 clamp(9px,2.5vw,11px)/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--copy)}
+.clock{display:grid;grid-template-columns:repeat(4,1fr);margin:26px auto 0;max-width:565px;font:600 clamp(11px,2.8vw,12px)/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--copy)}
 .clock div{position:relative}
 .clock div+div:before{content:'';position:absolute;left:-2px;top:38%;width:5px;height:5px;transform:rotate(45deg);background:var(--gold)}
 .clock b{display:block;font:500 clamp(36px,8vw,66px)/1.1 var(--serif);letter-spacing:-.045em;color:var(--crimson);font-variant-numeric:lining-nums tabular-nums;margin-bottom:7px}
@@ -482,3 +482,11 @@ html.still{scroll-behavior:auto}
 body:focus{outline:none}
 @media(max-width:480px){.to-top{width:42px;height:42px;right:6px}.rsvp-card .button{font-size:14px;padding-inline:10px}.clock{letter-spacing:.08em}.site-footer p{font-size:12px}}
 .action-petals{z-index:16}
+
+/* Comfortable touch targets for links that stand on their own. */
+.wordmark,.site-footer a,.wa-fallback a{display:inline-flex;align-items:center;min-height:44px}
+.text-link,.small-link{min-height:44px}
+input[type=text],input[type=number]{min-height:44px}
+.rsvp-result p+p{margin-top:1em}
+.noscript{max-width:34rem;margin:0 auto;padding:48px 24px;text-align:center}
+.noscript a{text-decoration:underline;color:var(--rose)}

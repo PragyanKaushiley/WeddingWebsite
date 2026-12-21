@@ -11,7 +11,7 @@ export function Masthead() {
       <nav aria-label={ui.mainNav}>
         {nav.map((item) => <a key={item.href} href={item.href} className={item.cta ? 'nav-rsvp' : undefined}>{item.label}</a>)}
       </nav>
-      <button className="motion-toggle" type="button" aria-pressed={paused} aria-label={label} title={label} onClick={toggle}>
+      <button className="motion-toggle" type="button" data-paused={paused} aria-label={label} title={label} onClick={toggle}>
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path className="pause" d="M7 4v12M13 4v12" stroke="currentColor" strokeWidth="2" />
           <path className="play" fill="currentColor" d="M6 3L16 10L6 17Z" />
