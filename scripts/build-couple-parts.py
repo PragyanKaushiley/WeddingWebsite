@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Cut the painted poses into the parts that the gestures move.
 
-Reads  src/assets/couple-poses.webp (4 x 2 cells of 459 px, one pose each)
+Reads  src/assets/couple-poses.webp (4 x 2 cells of 459 px, one pose each, and
+       below them the redrawn heads in more detail) and src/engine/couple-heads.json
 Writes src/assets/couple-parts.webp and src/engine/couple-parts.json
 
 Every pixel comes from the painted poses. Faces are copied as they are. The
@@ -14,7 +15,7 @@ import json, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter, binary_dilation, map_coordinates
+from scipy.ndimage import gaussian_filter, binary_dilation, binary_erosion, map_coordinates
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZE, SS = 459, 6
@@ -124,13 +125,13 @@ sides = cut(side2, np.maximum(mask([(131, 230), (145, 230), (145, 298), (110, 29
                               mask([(193, 230), (199, 232), (203, 250), (212, 290), (193, 298)])) * mask(hem2, 2))
 g0 = over(cut(pose(0), mask(G0)), sides)
 parts['g0'] = g0
-bow = mask([(100, 90), (225, 90), (208, 166), (196, 170), (180, 175), (173, 171), (160, 171), (152, 175), (137, 171), (123, 166)], soft=1.3)
-parts['g3'] = cut(pose(3, 1), bow) + g0 * (1 - bow[..., None])
+parts['g3'] = g0  # the bowed head is laid over it below
 G7 = [(90, 90), (200, 90), (187.5, 163), (190.5, 175), (190.5, 190), (188, 206), (186.8, 213), (187.2, 226), (198, 285.5), (184, 288.5),
       (160, 288.2), (135, 286.5), (100, 284.5), (96, 284), (100, 214), (105, 206), (108, 198), (111, 194), (115, 186),
       (116.5, 178), (115, 168), (111, 160), (106, 155)]
 g7 = pose(7); fingers = mask([(183.5, 214), (195, 214), (195, 226), (184, 226)])
 parts['g7'] = fill(g7, (1 - fingers) * mask(G7), mask(G7) * np.maximum(1 - fingers, mask([(180, 210), (186.6, 210), (187.2, 228), (180, 228)])) * np.maximum(g7[..., 3], fingers))
+parts['g7'][:150] = cut(g7, mask(G7))[:150]  # his head as it is
 
 # Trousers and shoes, as in the standing picture. The skirt covers the edge of
 # one leg, so complete it with the mirror of the other.
@@ -227,26 +228,47 @@ b0 = flat * region[..., None]
 hem = mask([(170, 312.5), (207, 309.7), (299, 303), (370, 298), (370, 459), (170, 459)], soft=.8)[..., None]
 b0 = b0 * (1 - hem) + cut(pose(2), mask([(207, 280), (314, 280), (321, 300), (360, 456), (182, 456), (185, 422), (196, 354), (207, 305)])) * hem
 parts['b0'] = b0
-bow = mask([(218, 110), (304, 110), (300, 172), (293, 183), (290, 200), (277, 206), (267, 203), (263, 193), (259.5, 186.2),
-            (248.5, 186.2), (246, 192), (243, 200), (236, 204), (229, 202), (226, 188), (222, 176)], soft=1.1)
-parts['b3'] = cut(pose(3), bow) + b0 * (1 - bow[..., None])
-B7 = [(284, 100), (350, 100), (352, 168), (350, 175), (347.5, 186), (349, 197), (348.5, 207), (358, 209), (364, 250), (425, 459), (215, 459),
+parts['b3'] = b0
+B7 = [(284, 98), (354, 98), (353.5, 166), (350.5, 175), (347.5, 186), (349, 197), (348.5, 207), (358, 209), (364, 250), (425, 459), (215, 459),
       (232, 400), (262, 270), (276, 240), (286.5, 235.5), (285.5, 222), (277, 223), (271, 228), (265.6, 230), (267.5, 214.5), (276, 212), (281.5, 208), (283.5, 198), (283, 189), (280, 181), (275, 172)]
 parts['b7'] = cut(pose(7), mask(B7))
 
 # ---- Pack the parts into one sheet. ------------------------------------------
-boxes = {}
+# A body whose head was redrawn is stored larger, so that the face keeps its detail.
+detail = json.loads((ROOT / 'src/engine/couple-heads.json').read_text())
+boxes, scales = {}, {}
+larger = lambda c, box, w, h: np.stack([np.asarray(Image.fromarray(c[..., i]).resize((w, h), Image.BILINEAR, box=box)) for i in range(c.shape[-1])], -1)
 for name, c in parts.items():
     ys, xs = np.where(c[..., 3] > .02)
-    boxes[name] = [max(int(xs.min()) - 6, 0), max(int(ys.min()) - 6, 0), min(int(xs.max()) + 7, SIZE), min(int(ys.max()) + 7, SIZE)]
-W, x, y, row, places = 1024, 0, 0, 0, {}
-for name in sorted(parts, key=lambda n: boxes[n][1] - boxes[n][3]):
-    X0, Y0, X1, Y1 = boxes[name]; w, h = X1 - X0, Y1 - Y0
+    X0, Y0, X1, Y1 = max(int(xs.min()) - 6, 0), max(int(ys.min()) - 6, 0), min(int(xs.max()) + 7, SIZE), min(int(ys.max()) + 7, SIZE)
+    # The bowed heads are drawn on the standing bodies.
+    at0 = '0' if name[1:] == '3' else name[1:]
+    head = (detail['bowed'] if name[1:] == '3' else detail['heads'].get(at0, [None, None]))[name[0] == 'b']
+    scales[name] = k = detail['scale'] if head else 1
+    if head:
+        x, y, w, h, u, v = head; W, H = round(w * k), round(h * k)
+        # Even steps from the tile, so that its pixels fall on this part's pixels.
+        X0 = x - -(min(X0 - x, 0) // 2) * 2; Y0 = y - -(min(Y0 - y, 0) // 2) * 2
+        X1 = X0 + -(-(max(X1, x + w) - X0) // 2) * 2; Y1 = Y0 + -(-(max(Y1, y + h) - Y0) // 2) * 2
+        out = larger(np.pad(c, ((0, 2), (0, 2), (0, 0))), (X0, Y0, X1, Y1), round((X1 - X0) * k), round((Y1 - Y0) * k))
+        tile = sheet[v:v + H, u:u + W].copy(); tile[..., :3] *= tile[..., 3:]
+        # Only where this part is still the painted pose, not where an arm was taken off.
+        same = np.abs(c - pose(int(at0))).max(-1) < .03
+        use = gaussian_filter(binary_erosion(same, iterations=2).astype(np.float32), .7)
+        use = np.clip(larger(use[..., None], (x, y, x + w, y + h), W, H), 0, 1)
+        at = np.s_[round((y - Y0) * k):round((y - Y0) * k) + H, round((x - X0) * k):round((x - X0) * k) + W]
+        out[at] = out[at] * (1 - use) + tile * use
+        parts[name] = out
+    else: parts[name] = c[Y0:Y1, X0:X1]
+    boxes[name] = [X0, Y0, X1, Y1]
+W, x, y, row, places = 1440, 0, 0, 0, {}
+for name in sorted(parts, key=lambda n: -parts[n].shape[0]):
+    X0, Y0, X1, Y1 = boxes[name]; h, w = parts[name].shape[:2]
     if x + w > W: x, y, row = 0, y + row, 0
-    places[name] = [x, y, w, h, X0, Y0]; x += w; row = max(row, h)
+    places[name] = [x, y, X1 - X0, Y1 - Y0, X0, Y0, scales[name]]; x += w; row = max(row, h)
 H = -(-(y + row) // 4) * 4
 atlas = np.zeros((H, W, 4), np.float32)
-for name, (x, y, w, h, X0, Y0) in places.items(): atlas[y:y + h, x:x + w] = parts[name][Y0:Y0 + h, X0:X0 + w]
+for name, (x, y, *_) in places.items(): atlas[y:y + parts[name].shape[0], x:x + parts[name].shape[1]] = parts[name]
 a = atlas[..., 3:]
 rgb = atlas[..., :3] / np.maximum(a, 1e-3)
 spread = gaussian_filter(np.concatenate([atlas[..., :3], a], -1), (2, 2, 0))

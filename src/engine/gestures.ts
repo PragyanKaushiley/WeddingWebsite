@@ -24,7 +24,8 @@ export type Gestures = {
 }
 
 const SIZE = 459
-const parts = layout.parts as unknown as Record<string, [number, number, number, number, number, number]>
+/** Place on the sheet, size, corner in the painting, and pixels for each unit. */
+const parts = layout.parts as unknown as Record<string, [number, number, number, number, number, number, number]>
 const limit = (n: number) => Math.min(1, Math.max(0, n))
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 /** Smooth 0 to 1 between two moments, at rest at both ends. */
@@ -118,34 +119,47 @@ const still = (points: readonly Point[]): Pair[] => points.map(([x, y]) => [x, y
 /** Copied from pose sheets drawn with an offset: dx brings them to the rest marks. */
 const moved = (pairs: readonly Pair[], dx: number): Pair[] => pairs.map(([x, y, X, Y]) => [x, y, X + dx, Y] as const)
 
-const groomBow = [...moved([
-  [167, 101, 166, 107], [153, 107, 151, 113], [182, 107, 181, 113], [149, 117, 147, 123], [186.5, 117, 185, 123],
-  [149.5, 128, 147, 134], [186, 128, 185, 134], [151, 139, 149, 145], [185, 139, 183, 146], [167, 115, 165, 137],
-  [162.5, 128, 159.5, 147], [178, 128, 175.5, 146], [170, 135.5, 167, 155], [161, 140, 158.5, 157], [170, 141, 167, 161],
-  [178, 140, 175, 157], [170, 152, 167, 166], [155, 147, 151.5, 154], [182, 147, 180, 154], [152, 152, 149, 153], [180.5, 152, 181.5, 155],
-], 1), ...still([[124, 166], [208, 166], [140, 176], [196, 176], [168, 178], [134, 202], [201, 202], [122, 288], [208, 288], [165, 294], [90, 90], [240, 90]])]
+// Top and sides of the hair, ears, hairline, brows, eyes, nose, lips and jaw.
+const groomBow: Pair[] = [
+  [167, 100.3, 167.8, 102.1], [150.8, 108, 152.2, 109.7], [185.1, 108, 184.4, 109.7], [148.6, 118, 149.4, 119], [186.6, 118, 187.8, 119],
+  [148.6, 128, 149.4, 129], [186.3, 128, 186.7, 129], [149.9, 138, 150.5, 139], [186.5, 138, 186.4, 139], [168, 117, 168.5, 128.4],
+  [162.1, 125, 163, 134.9], [177.9, 124.7, 178.4, 134.8], [163.2, 128, 164, 138], [176.8, 127.8, 177.2, 138], [170.5, 129.6, 170.9, 140.2],
+  [170.7, 136.8, 170.8, 146.9], [166.8, 133, 166.9, 142.4], [174, 133, 174.4, 142.5], [172.6, 142.8, 172.8, 151], [170.5, 139.7, 170.7, 148.8],
+  [176.4, 140.8, 176.3, 148.2], [170.5, 143, 170.7, 151.5], [184.7, 139.7, 184.5, 145.7], [181.2, 146.7, 180.4, 152.2], [170.5, 151.5, 170.4, 158],
+  [158.3, 147.5, 159, 152.4], [153.5, 140.6, 154, 145.5],
+  ...still([[154.3, 150.5], [182, 154.5], [168.8, 166], [124, 166], [208, 166], [140, 176], [196, 176], [168, 178], [134, 202], [201, 202], [122, 288], [208, 288], [165, 294], [90, 90], [240, 90]])]
 
 const groomLook = moved([
-  [167, 101, 146, 99], [153, 107, 131, 105], [182, 107, 158, 106], [149, 117, 122.5, 122], [186.5, 117, 162, 118],
-  [149.5, 128, 127, 127], [151, 139, 132, 135], [185, 139, 164.5, 131], [167, 115, 148, 106.5], [162.5, 128, 146, 117],
-  [178, 128, 158, 116.5], [170, 135.5, 155, 121.5], [161, 140, 148, 128], [170, 141, 155, 128], [178, 140, 160, 128],
-  [170, 152, 157, 138], [155, 147, 141, 141], [182, 147, 163, 137], [152, 152, 132, 148], [180.5, 152, 158.5, 148], [168, 161, 153, 155.5],
+  [167, 100.3, 144.3, 99.4], [150.8, 108, 127.9, 106.5], [185.1, 108, 159.5, 106.5], [148.6, 118, 124.5, 116], [186.6, 118, 162.3, 116],
+  [148.6, 128, 126.1, 124], [186.3, 128, 162.7, 124], [149.9, 138, 127.2, 133], [186.5, 138, 164.2, 133], [168, 117, 148, 115],
+  [162.1, 125, 142.4, 121.7], [177.9, 124.7, 157.7, 119.9], [163.2, 128, 144.1, 123.9], [176.8, 127.8, 156.8, 122.6], [170.5, 129.6, 151.9, 124.8],
+  [170.7, 136.8, 152.9, 131.8], [166.8, 133, 148.4, 128.5], [174, 133, 155.2, 127.8], [172.6, 142.8, 155.3, 138.5], [170.5, 139.7, 152.8, 134.6],
+  [176.4, 140.8, 158, 135.7], [170.5, 143, 153.3, 138.9], [184.7, 139.7, 164.5, 133.4], [181.2, 146.7, 162.7, 140.6], [170.5, 151.5, 154.3, 147.1],
+  [158.3, 147.5, 140.9, 145], [153.5, 140.6, 134.3, 139.1],
+  [152, 152, 132, 148], [180.5, 152, 158.5, 148], [168, 161, 153, 155.5],
   [124, 166, 106, 156], [208, 166, 187.5, 164], [130, 181, 116.5, 178], [203.5, 189, 190.5, 190], [134, 202, 108.5, 199], [200.5, 212, 187.5, 208],
   [133, 232, 113.5, 232], [201, 235, 187.5, 230], [127, 260, 109, 260], [205, 260, 190.5, 262], [121.5, 288, 104, 283], [208, 289, 193, 284.5],
   [168.5, 194, 157, 200], [168.5, 250, 159, 250], [168, 294, 160, 286.5], [175, 191, 162, 182.5], [176, 209, 164.5, 200.5], [176, 228, 165.3, 221.7], [175.5, 247, 165.5, 239],
 ], 17)
 
-const brideBow = [...moved([
-  [255, 119, 253, 129], [241, 135, 237, 145], [275, 135, 272, 145], [256, 127, 253, 150], [236, 155, 231, 163], [279, 155, 278, 163],
-  [249, 143.5, 247, 165], [265, 143.5, 261, 165], [257, 152, 254, 174], [250.5, 157, 248.5, 174], [257, 157.5, 254, 177.5], [263, 157, 259.5, 174],
-  [256, 168, 254, 184.5], [242, 152, 240, 168], [272, 152, 268, 168], [293, 172, 290, 180], [231, 172, 227, 178], [240, 190, 238, 198], [275, 193, 275, 203],
-], 0), ...still([[222, 182], [298, 184], [226, 206], [291, 206], [257, 212], [228, 236], [291, 236], [180, 452], [360, 452], [257, 330], [200, 100], [320, 100]])]
+const brideBow: Pair[] = [
+  [256.8, 118.4, 256, 118.9], [238.9, 130.5, 239.5, 131], [275.6, 130.5, 274.6, 131], [235.1, 142.5, 235.6, 142.5], [277.9, 142.5, 277.3, 142.5],
+  [234.9, 156.5, 234.8, 156.5], [282.1, 156.5, 282.4, 156.5], [231.3, 169.5, 230.8, 169.5], [291.1, 169.5, 289.7, 169.5], [230, 175.5, 229.8, 175.5],
+  [294.2, 175.5, 293.7, 175.5], [256.5, 127.5, 256.4, 135.1], [250.1, 141.1, 249.8, 148.9], [265, 141.1, 264.2, 149.3], [250.7, 144.1, 250.1, 152.3],
+  [264.1, 144.2, 263.6, 152.8], [257.6, 146, 256.8, 154.4], [257.6, 153.4, 256.7, 161.3], [254.1, 149.8, 253.3, 157.1], [261, 149.9, 260.2, 157.4],
+  [259.6, 159.5, 258.7, 166.2], [257.6, 156, 256.6, 163.5], [263.6, 157.9, 262.3, 163.7], [257.5, 159.6, 256.5, 166.5], [272.1, 156.3, 270.2, 161.5],
+  [268.3, 162.9, 266.1, 167.7], [257.3, 166.7, 256.1, 172.4], [246, 163, 246.2, 167], [242, 156.4, 242.5, 160.5],
+  ...still([[257, 182.8], [243, 188], [265, 187], [234, 196], [278, 196], [222, 182], [298, 184], [226, 206], [291, 206], [257, 212], [228, 236], [291, 236], [180, 452], [360, 452], [257, 330], [200, 100], [320, 100]])]
 
 const brideLook = moved([
-  [255, 119, 312, 121], [241, 135, 297, 134], [275, 135, 331, 135], [256, 127, 310, 122.5], [236, 155, 291, 150], [279, 155, 336, 150],
-  [249, 143.5, 303, 134.5], [265, 143.5, 316, 133.5], [257, 152, 308, 141], [250.5, 157, 302.5, 146], [257, 157.5, 309, 145], [263, 157, 315, 145.5],
-  [256, 168, 310, 157], [242, 152, 295, 145], [272, 152, 323, 145], [257, 180, 312, 177], [240, 190, 294, 182], [275, 193, 333, 187],
-  [222, 182, 278, 175], [297, 184, 349, 173], [293, 172, 347, 170], [231, 172, 288, 172], [227, 206, 283, 206], [291, 208, 348, 206],
+  [256.8, 118.4, 316.1, 114.9], [238.9, 130.5, 299.5, 127], [275.6, 130.5, 334.6, 127], [235.1, 142.5, 293.6, 138.5], [277.9, 142.5, 335.6, 138.5],
+  [234.9, 156.5, 293.1, 152.5], [282.1, 156.5, 339.9, 152.5], [231.3, 169.5, 289.3, 165.5], [291.1, 169.5, 346.7, 165.5], [230, 175.5, 286.8, 171.5],
+  [294.2, 175.5, 352.4, 171.5], [256.5, 127.5, 315.9, 123], [250.1, 141.1, 306.4, 132.1], [265, 141.1, 320.9, 134], [250.7, 144.1, 306.7, 135.2],
+  [264.1, 144.2, 319.5, 136.9], [257.6, 146, 312.4, 137.4], [257.6, 153.4, 311.2, 144.2], [254.1, 149.8, 308.6, 140.4], [261, 149.9, 315.4, 141.3],
+  [259.6, 159.5, 312.9, 151.4], [257.6, 156, 311.1, 146.3], [263.6, 157.9, 317.7, 149.6], [257.5, 159.6, 310.5, 151.3], [272.1, 156.3, 326.5, 150.8],
+  [268.3, 162.9, 321.1, 156.7], [257.3, 166.7, 309.1, 158.7], [246, 163, 299.6, 153.2], [242, 156.4, 297.4, 146.1],
+  [257, 182.8, 312.5, 179], [243, 188, 300, 183], [265, 187, 322, 183.5], [234, 196, 293, 191.5], [278, 196, 336, 190.5],
+  [222, 182, 278, 175], [297, 184, 349, 173], [227, 206, 283, 206], [291, 208, 348, 206],
   [228, 236, 286, 235], [291, 233, 346, 233], [250, 192, 308, 188], [217, 258, 272, 252], [296, 254, 359, 254], [213, 285, 266, 285], [306, 285, 366, 285],
   [205, 315, 258, 315], [313, 315, 375, 315], [195.5, 354, 248, 354], [325, 354, 387, 354], [186, 400, 231, 402], [338, 400, 401, 400],
   [182, 430, 229, 430], [347, 432, 411, 432], [183, 444, 235, 444], [257, 451, 315, 451], [340, 443, 402, 443],
@@ -182,7 +196,7 @@ function warp(pairs: readonly Pair[]) {
 /* ---- Meshes. Each vertex holds x, y and two places on the parts sheet. ---- */
 
 const STRIDE = 6
-type Mesh = { data: Float32Array; rest: Float32Array; count: number; first: number; indexAt: number; indices: number }
+type Mesh = { data: Float32Array; rest: Float32Array; count: number; first: number; indexAt: number; indices: number; grain: Point }
 type Body = Mesh & { target: Float32Array }
 type Skin = Mesh & { weights: Float32Array; joints: Joints }
 
@@ -208,7 +222,7 @@ export function createGestures(below: HTMLCanvasElement): Gestures {
   let vertices = 0
 
   /** A regular net over one part, in the coordinates of its own painting. */
-  function net(name: string, step: number) {
+  function net(name: string, step: number, other = name) {
     const [, , w, h, X, Y] = parts[name]
     const cols = Math.ceil(w / step), rows = Math.ceil(h / step), rest: number[] = []
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) rest.push(X + (w * i) / cols, Y + (h * j) / rows)
@@ -218,18 +232,18 @@ export function createGestures(below: HTMLCanvasElement): Gestures {
       indexList.push(a, a + 1, b, b, a + 1, b + 1)
     }
     const count = rest.length / 2
-    const mesh: Mesh = { data: new Float32Array(count * STRIDE), rest: new Float32Array(rest), count, first: vertices, indexAt, indices: indexList.length - indexAt }
+    const mesh: Mesh = { data: new Float32Array(count * STRIDE), rest: new Float32Array(rest), count, first: vertices, indexAt, indices: indexList.length - indexAt, grain: [parts[name][6], parts[other][6]] }
     vertices += count
     meshes.push(mesh)
     return mesh
   }
   const place = (name: string, x: number, y: number): Point => {
-    const [u, v, , , X, Y] = parts[name]
-    return [(u + x - X) / layout.width, (v + y - Y) / layout.height]
+    const [u, v, , , X, Y, grain] = parts[name]
+    return [(u + (x - X) * grain) / layout.width, (v + (y - Y) * grain) / layout.height]
   }
 
   function body(from: string, to: string, pairs?: readonly Pair[], dx = 0): Body {
-    const mesh = net(from, 7), target = new Float32Array(mesh.count * 2)
+    const mesh = net(from, 7, to), target = new Float32Array(mesh.count * 2)
     const map = pairs ? warp(pairs) : (x: number, y: number): Point => [x, y]
     for (let i = 0; i < mesh.count; i++) {
       const x = mesh.rest[i * 2], y = mesh.rest[i * 2 + 1], [X, Y] = map(x, y)
@@ -394,11 +408,12 @@ in vec2 at; in vec4 uv; out vec4 place;
 void main(){ place = uv; gl_Position = vec4(at.x / ${SIZE / 2} - 1., 1. - at.y / ${SIZE / 2}, 0., 1.); }`
   const fragmentSource = `#version 300 es
 precision highp float;
-uniform sampler2D sheet; uniform float blend, alpha, shade; uniform vec2 drop;
+uniform sampler2D sheet; uniform float blend, alpha, shade; uniform vec2 drop, grain;
 in vec4 place; out vec4 color;
 void main(){
   if (shade > 0.) {
-    float s = textureLod(sheet, place.xy - drop, 2.).a * (1. - blend) + textureLod(sheet, place.zw - drop, 2.).a * blend;
+    vec2 soft = 2. + log2(grain);
+    float s = textureLod(sheet, place.xy - drop * grain.x, soft.x).a * (1. - blend) + textureLod(sheet, place.zw - drop * grain.y, soft.y).a * blend;
     color = vec4(0., 0., 0., s * shade);
   } else color = mix(texture(sheet, place.xy), texture(sheet, place.zw), blend) * alpha;
 }`
@@ -416,7 +431,7 @@ void main(){
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn(gl.getProgramInfoLog(program)); return }
     gl.useProgram(program)
-    uniforms = Object.fromEntries(['blend', 'alpha', 'shade', 'drop'].map((n) => [n, gl!.getUniformLocation(program, n)]))
+    uniforms = Object.fromEntries(['blend', 'alpha', 'shade', 'drop', 'grain'].map((n) => [n, gl!.getUniformLocation(program, n)]))
     gl.uniform2f(uniforms.drop, .4 / layout.width, 2.4 / layout.height)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
@@ -448,7 +463,7 @@ void main(){
       if (shade > .002) {
         // A soft contact shadow that darkens the paint below and nothing else.
         gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE)
-        gl.uniform1f(uniforms.shade, shade)
+        gl.uniform1f(uniforms.shade, shade); gl.uniform2f(uniforms.grain, ...mesh.grain)
         gl.drawElements(gl.TRIANGLES, mesh.indices, gl.UNSIGNED_SHORT, mesh.indexAt * 2)
       }
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)

@@ -178,7 +178,7 @@ export function Hero() {
         </div>
         <div className="portrait-stage" data-action="rest" ref={stageRef}>
           <div className="portrait-glow" aria-hidden="true" />
-          <img className="standing-portrait" ref={imageRef} src={couplePoses} fetchPriority="high" alt={hero.portraitAlt} width={1836} height={918} />
+          <img className="standing-portrait" ref={imageRef} src={couplePoses} fetchPriority="high" alt={hero.portraitAlt} width={1836} height={1190} />
           <canvas id="couple-canvas" ref={canvasRef} width={918} height={918} aria-hidden="true" />
           <div className="action-petals" aria-hidden="true">{shower > 0 && <Petals key={shower} count={48} />}</div>
         </div>

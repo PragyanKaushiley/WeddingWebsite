@@ -3,6 +3,10 @@
 // portrait pixels at the final mark. +Z is towards the guest, Y is down.
 // The gestures are drawn by gestures.ts. The painted poses at the end of this
 // file stand in for them where WebGL is not available.
+// Heads that were redrawn are kept in more detail below the poses on the same
+// sheet. couple-heads.json says where: x, y, width, height, then the sheet.
+import detail from './couple-heads.json'
+
 export function createPortrait(canvas, atlas, gestures) {
   let ctx = canvas.getContext('2d');
   const size = 459;
@@ -17,6 +21,15 @@ export function createPortrait(canvas, atlas, gestures) {
     return {x:229+(x-229)*s,y:horizon+(y-horizon)*s,s};
   };
   const paths = new Map();
+  // One pose, with its detailed heads in place of the small ones.
+  const heads = frame => detail.heads[frame]??[];
+  function paintPose(to,frame) {
+    to.drawImage(atlas,frame%4*size,Math.floor(frame/4)*size,size,size,0,0,size,size);
+    for(const [x,y,w,h,u,v] of heads(frame)){
+      to.clearRect(x,y,w,h);
+      to.drawImage(atlas,u,v,w*detail.scale,h*detail.scale,x,y,w,h);
+    }
+  }
   // Paint each masked texture once in its own tightly cropped layer. The
   // browser composites its joint matrix and opacity on subsequent frames.
   // Detached and review canvases use the same matrices for direct drawing.
@@ -61,19 +74,20 @@ export function createPortrait(canvas, atlas, gestures) {
         }
         x-=2;y-=2;X+=2;Y+=2;
       }else{x=-1;y=-1;X=Y=1}
-      const ratio=path?2:64;
-      node.width=(X-x)*ratio;node.height=(Y-y)*ratio;
+      const detailed=path && heads(frame).some(([u,v,w,h])=>x<u+w&&X>u&&y<v+h&&Y>v);
+      const ratio=path?detailed?detail.scale:2:64;
+      node.width=Math.ceil((X-x)*ratio);node.height=Math.ceil((Y-y)*ratio);
       const paint=node.getContext('2d');
       paint.scale(ratio,ratio);paint.translate(-x,-y);
       if(path){
         paint.clip(paths.get(path));
-        paint.drawImage(atlas,frame%4*size,Math.floor(frame/4)*size,size,size,0,0,size,size);
+        paintPose(paint,frame);
       }else{
         const shade=paint.createRadialGradient(0,0,0,0,0,1);
         shade.addColorStop(0,'#441a0c');shade.addColorStop(1,'#501d0b00');
         paint.fillStyle=shade;paint.fillRect(-1,-1,2,2);
       }
-      node.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;width:'+(X-x)+'px;height:'+(Y-y)+'px;z-index:'+depth;
+      node.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;width:'+node.width/ratio+'px;height:'+node.height/ratio+'px;z-index:'+depth;
       node.setAttribute('aria-hidden','true');
       groups[group].append(node);
       layer={node,x,y,z:depth};layers.set(key,layer);
@@ -83,7 +97,7 @@ export function createPortrait(canvas, atlas, gestures) {
     layer.node.style.opacity=alpha;place(layer);
   }
 
-  // All cuts are masks on the original sheet. No resampling or generating faces.
+  // All cuts are masks on the pose sheet.
   function piece(path, frame=0, alpha=1) {
     if (alpha<=0) return;
     if (!paths.has(path)) paths.set(path,new Path2D(path));
@@ -91,7 +105,7 @@ export function createPortrait(canvas, atlas, gestures) {
     ctx.save();
     ctx.globalAlpha*=alpha;
     ctx.clip(paths.get(path));
-    ctx.drawImage(atlas,frame%4*size,Math.floor(frame/4)*size,size,size,0,0,size,size);
+    paintPose(ctx,frame);
     ctx.restore();
   }
   function at(x,y,u,v,s,draw,angle=0) {
@@ -514,20 +528,16 @@ export function createPortrait(canvas, atlas, gestures) {
       'M206 292L205 300L197 340L187 420L184 456L351 456L351 95L206 95Z'],
     3:['M187 457L190 420L195 380L201 340L209 300L211 292L211 103L103 103L103 457Z',
       'M210 292L208 300L200 340L194 380L189 420L186 456L353 456L353 103L210 103Z'],
-    5:['M177 457L184 400L189 370L193 350L198 330L204 312L204 96L95 96L95 457Z',
-      'M203 312L197 330L192 350L188 370L183 400L176 456L361 456L361 96L203 96Z'],
-    6:['M203 457L203 311L217 306L217 258L223 236L233 233L235 204L235 93L57 93L57 457Z',
-      'M234 204L232 232L222 235L216 258L216 305L202 310L202 456L400 456L400 93L234 93Z'],
     7:['M206 457L206 231L182 229L182 208L215 208L219 191L241 189L241 93L0 93L0 457Z',
       'M459 93L240 93L240 188L218 190L214 207L181 207L181 230L205 232L205 456L459 456Z'],
   };
   // Horizontal position of each person in a pose, relative to the rest pose.
-  const native=[{1:2,2:-2,3:-1,5:-13,6:-2,7:-17},{1:2,2:-1,3:0,5:-5,6:38,7:60}];
+  const native=[{1:2,2:-2,3:-1,7:-17},{1:2,2:-1,3:0,7:60}];
   const RIG=-1;
   // [start, end, from, to] in action time. Between steps the last pose holds.
   const timeline={
     bless:[[.05,.13,RIG,1],[.13,.22,1,2],[.34,.44,2,3],[.62,.72,3,2],[.78,.86,2,1],[.86,.95,1,RIG]],
-    flowers:[[.04,.11,RIG,5],[.11,.19,5,6],[.19,.27,6,7],[.64,.72,7,6],[.72,.80,6,5],[.80,.89,5,RIG]]
+    flowers:[[.11,.23,RIG,7],[.68,.80,7,RIG]]
   };
   function step(steps,t){
     let hold=RIG;
