@@ -1,13 +1,15 @@
-# Wedding website
+# Pranjal & Urvashi: The Painted Garden
 
-Blank base: Vite + React 19 + TypeScript + Tailwind v4 + shadcn/ui (components in `src/components/ui`).
-
-The previous design ("Beneath a Jasmine Moon" v1) was removed ahead of a new design. Its copy, animations, fixes and
-decisions are recorded in [docs/archive/jasmine-moon-v1/NOTES.md](docs/archive/jasmine-moon-v1/NOTES.md), and the full
-source is in git history.
+Static wedding site (plain HTML, CSS and JS, no framework) in `site/`:
+crimson-and-gold theme, drape intro, interactive couple portrait, countdown, itinerary, venue and airport guide, and an RSVP that opens a pre-filled WhatsApp message.
 
 ```bash
-npm install && npm run dev
+npm install
+npm run dev        # serves site/ on :5173
+npm run build      # copies site/ to dist/
+npm run preview    # serves dist/ on :4173
 ```
 
-`apps-script/Code.gs` is the Google Sheets receiver from the earlier base; its columns match the v1 forms, so adjust them for the new forms. Setup notes: [docs/SETUP.md](docs/SETUP.md).
+Deploy (Cloudflare Pages): build command `npm run build`, output directory `dist`.
+
+Earlier work: the v1 "Jasmine Moon" React site is archived in `docs/archive/jasmine-moon-v1/NOTES.md` (full source in git history at `4e41c66`). The blank React/shadcn base in `src/` is kept for the later CMS/admin work and is not part of the built site.
