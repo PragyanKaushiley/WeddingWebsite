@@ -1,6 +1,7 @@
+// @ts-nocheck: rendering engine ported verbatim from the original design; the React layer around it is typed.
 // Project the painted costume pieces onto articulated joints. World units are
 // portrait pixels at the final mark. +Z is towards the guest, Y is down.
-function createPortrait(canvas, atlas) {
+export function createPortrait(canvas, atlas) {
   const ctx = canvas.getContext('2d');
   const size = 459;
   // Eye-level lens. The terrace carries the change in depth.

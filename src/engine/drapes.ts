@@ -1,7 +1,7 @@
+// @ts-nocheck: rendering engine ported verbatim from the original design; the React layer around it is typed.
 // Two hand-drawn silk panels. The hanging edge is a chain of coupled
 // masses. Its top travels on a rail, the free hem follows through inertia.
-function openDrapes(reveal) {
-  const el=document.getElementById('drapes');
+export function openDrapes(el, reveal) {
   if(el.hidden || scrollY>5){el.hidden=true;reveal();return}
   const canvas=el.querySelector('canvas'),seal=el.querySelector('.crest');
   const skip=el.querySelector('button');
@@ -179,7 +179,7 @@ function openDrapes(reveal) {
     el.hidden=true;cancelAnimationFrame(job);
     for(const name of ['keydown','scroll','visibilitychange'])document.removeEventListener(name,interrupt);
     canvas.width=canvas.height=1;
-    canvas.remove();
+    canvas.style.display='none';
     el.onclick=null;enter();
   }
   function unveil(now){
