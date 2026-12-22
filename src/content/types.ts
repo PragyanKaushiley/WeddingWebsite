@@ -126,12 +126,12 @@ export interface RsvpContent {
   body: string
   signature: [string, string]
   note: string
-  noteStrong: string
-  noteEnd: string
   whatsapp: { number: string; display: string; fallbackText: string; label: string }
   labels: {
     guestDetails: string
     fullName: string
+    phone: string
+    phoneError: string
     attendance: string
     attendanceQuestion: string
     yes: string
@@ -153,7 +153,18 @@ export interface RsvpContent {
     plural: string
     guestSingular: string
     guestPlural: string
-    result: string
+  }
+  drawer: {
+    saving: string
+    savedTitle: string
+    savedBody: string
+    share: string
+    dismiss: string
+    failedTitle: string
+    failedBody: string
+    retry: string
+    sendInstead: string
+    close: string
   }
 }
 

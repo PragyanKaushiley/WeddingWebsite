@@ -31,6 +31,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # The Google Apps Script address that saves RSVPs (docs/SETUP.md).
+          VITE_RESPONSES_URL: ${{ vars.VITE_RESPONSES_URL }}
       - name: Deploy to Cloudflare Pages
         # "main" is what Cloudflare calls the live version. It is not a Git branch.
         run: npx -y wrangler@4.40.3 pages deploy dist --project-name pranjal-weds-urvashi --branch main
