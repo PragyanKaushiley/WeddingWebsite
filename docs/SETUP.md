@@ -11,11 +11,10 @@ npm run dev
 2. In the sheet, open **Extensions → Apps Script**. Replace everything with `apps-script/Code.gs` and save.
 3. **Deploy → New deployment → Web app**. Set *Execute as* to **Me** and *Who has access* to **Anyone**. Approve the permission prompt.
 4. Copy the web app URL (it ends in `/exec`).
-5. In GitHub: **Settings → Secrets and variables → Actions → Variables → New repository variable**.
-   Name `VITE_RESPONSES_URL`, value the URL.
-6. Under **Actions → Deploy**, press **Run workflow**. Then send a test RSVP; a row appears in the `rsvp` tab.
+5. Put the URL in `.env.production` as `VITE_RESPONSES_URL`, then commit.
+6. After the next deploy, send a test RSVP; a row appears in the `rsvp` tab.
 
-Locally: `cp .env.example .env` and put the URL in it.
+`npm run dev` does not read `.env.production`. To save from a local copy, `cp .env.example .env` and put the URL there.
 
 After editing the script, use **Deploy → Manage deployments → Edit → New version**, which keeps the same URL.
 
