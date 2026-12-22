@@ -496,3 +496,5 @@ input[type=text],input[type=tel],input[type=number]{min-height:44px}
 .drawer-dismiss{text-decoration:underline;text-underline-offset:3px}
 html:has(.rsvp-drawer[open]){overflow:hidden}
 @keyframes drawer-up{from{transform:translateY(100%)}}
+.field-error{margin-top:6px;font-size:14px;line-height:1.5;color:#a4102f;font-weight:600}
+input[aria-invalid=true]:not([type=radio]){border-bottom:2px solid #a4102f}

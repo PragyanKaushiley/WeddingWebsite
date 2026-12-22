@@ -131,6 +131,7 @@ export interface RsvpContent {
     guestDetails: string
     fullName: string
     phone: string
+    phoneMissing: string
     phoneError: string
     attendance: string
     attendanceQuestion: string
@@ -145,6 +146,10 @@ export interface RsvpContent {
     guestName: string
     submit: string
     nameError: string
+    nameInvalid: string
+    attendanceError: string
+    partyError: string
+    guestCountError: string
   }
   messages: {
     greeting: string
