@@ -93,6 +93,8 @@ export function usePageMotion(bar: RefObject<HTMLElement | null>, layoutKey: str
         const section = sections[i]
         const progress = clamp((h - top) / (h + height))
         section.style.setProperty('--section-progress', progress.toFixed(4))
+        // How much of the section has left through the top of the screen, for the hero's layers.
+        section.style.setProperty('--scrolled', clamp(-top / height).toFixed(4))
         if (!i) return
         const entry = clamp(1 - top / h)
         const sweep = entry * entry * (3 - 2 * entry)

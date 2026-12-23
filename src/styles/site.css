@@ -527,3 +527,14 @@ input[aria-invalid=true]:not([type=radio]){border-bottom:2px solid #a4102f}
 @media(min-width:761px) and (min-height:560px){
  .rsvp-copy{position:sticky;top:calc(var(--nav) + 32px)}
 }
+/* Parallax. Layers move at different speeds as the page scrolls.
+   The painting and the couple share one speed, so their feet stay planted on the terrace. */
+.hero :is(.hero-art,.portrait-stage){translate:0 calc(var(--scrolled,0)*18cqh)}
+.hero .hero-soften{translate:0 calc(var(--scrolled,0)*18cqh)}
+.hero .hero-copy{translate:0 calc(var(--scrolled,0)*28cqh);opacity:calc(1 - var(--scrolled,0)*2)}
+.hero .petal-field{translate:0 calc(var(--scrolled,0)*-16cqh)}
+.garden-interlude .interlude-art{inset:-30% -10%;transform:translateY(calc((var(--section-progress,.5) - .5)*-34%))}
+.garden-interlude>p{translate:0 calc((var(--section-progress,.5) - .5)*110px)}
+.garden-interlude .fireflies{translate:0 calc((var(--section-progress,.5) - .5)*-220px)}
+.still .hero :is(.hero-art,.portrait-stage,.hero-soften,.hero-copy,.petal-field),.still .garden-interlude :is(p,.fireflies){translate:none}
+.still .hero .hero-copy{opacity:1}
