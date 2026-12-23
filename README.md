@@ -44,5 +44,3 @@ Not yet content-driven: images (still imported files), Hindi/English and theme s
 
 - `src/engine/*.ts` are the original rendering engines, kept verbatim and marked `// @ts-nocheck`. React StrictMode is off because they are imperative.
 - RSVPs are saved to a Google Sheet (`src/lib/submit.ts`, `apps-script/Code.gs`; setup in `docs/SETUP.md`). Guests can then share the reply on WhatsApp.
-- `src/components/ui`, `src/lib` and `src/index.css` (shadcn/Tailwind) are unused by the public page, kept for a future admin panel.
-- `docs/archive/jasmine-moon-v1/` keeps notes, text and animation code from the earlier concept.
