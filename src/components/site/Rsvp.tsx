@@ -22,6 +22,7 @@ export function Rsvp() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<'saved' | 'failed' | null>(null)
   const [saving, setSaving] = useState(false)
+  const [sentYes, setSentYes] = useState(false)
   /** The reply as last submitted, so later typing does not change what is retried or shared. */
   const sent = useRef<{ key: string; reply: RsvpReply; message: string } | null>(null)
 
@@ -64,6 +65,7 @@ export function Rsvp() {
     setSaving(true)
     try {
       await saveRsvp(sent.current!.reply)
+      setSentYes(sent.current!.reply.attending)
       setStatus('saved')
     } catch {
       setStatus('failed')
@@ -171,7 +173,7 @@ export function Rsvp() {
           </p>
         </div>
       </div>
-      <RsvpDrawer status={status} saving={saving} onShare={share} onRetry={save} onClose={() => setStatus(null)} />
+      <RsvpDrawer status={status} saving={saving} attending={sentYes} onShare={share} onRetry={save} onClose={() => setStatus(null)} />
     </PaintedSection>
   )
 }

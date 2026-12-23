@@ -483,9 +483,11 @@ input[type=text],input[type=tel],input[type=number]{min-height:44px}
 .phone-label{margin-top:18px}
 .trap{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .rsvp-card .button:disabled{opacity:.7;cursor:wait}
-.rsvp-drawer{position:fixed;inset:auto 0 0;margin:0 auto;padding:0;width:min(100%,520px);max-width:100%;max-height:90dvh;border:0;border-radius:22px 22px 0 0;background:var(--paper);color:var(--ink);box-shadow:0 -12px 40px #2b041066;overflow:auto;overscroll-behavior:contain}
-.rsvp-drawer[open]{animation:drawer-up .4s var(--ease)}
+.rsvp-drawer{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;background:transparent;color:var(--ink);overflow:hidden}
+.rsvp-drawer[open]{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .rsvp-drawer::backdrop{background:#2b0410a8}
+.drawer-stage{position:relative;width:min(100%,520px);animation:drawer-up .4s var(--ease)}
+.drawer-box{position:relative;z-index:1;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px #2b041066}
 .drawer-panel{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 24px max(20px,env(safe-area-inset-bottom));border-top:3px solid var(--gold);text-align:center}
 .drawer-panel h3{font-size:30px;line-height:1.15;outline:0}
 .drawer-panel p{color:var(--copy);max-width:380px;line-height:1.6}
@@ -500,8 +502,24 @@ html:has(.rsvp-drawer[open]){overflow:hidden}
 input[aria-invalid=true]:not([type=radio]){border-bottom:2px solid #a4102f}
 /* On wider screens the same popup is a centred modal instead of a bottom drawer. */
 @media(min-width:761px){
- .rsvp-drawer{inset:0;margin:auto;width:460px;height:fit-content;max-height:calc(100dvh - 48px);border-radius:18px;box-shadow:0 24px 60px #2b041080}
- .rsvp-drawer[open]{animation:modal-in .3s var(--ease)}
+ .rsvp-drawer[open]{justify-content:center}
+ .drawer-stage{width:460px;animation:modal-in .3s var(--ease)}
+ .drawer-box{max-height:calc(100dvh - 48px);border-radius:18px;box-shadow:0 24px 60px #2b041080}
  .drawer-panel{padding:32px 32px 24px}
 }
 @keyframes modal-in{from{opacity:0;transform:translateY(12px) scale(.97)}}
+/* Celebration behind the popup after a "yes": a burst from behind it, then falling petals. */
+.celebration{pointer-events:none}
+.celebration-rain{position:fixed;inset:0;--drop:100vh;overflow:hidden}
+.drawer-stage .celebration-rain .petal{animation:fall calc(var(--duration)*1.6) linear calc(var(--delay) + .5s) both}
+.celebration-burst{position:absolute;left:50%;top:40px}
+.celebration-rays{position:absolute;left:-55vmin;top:-55vmin;width:110vmin;height:110vmin;border-radius:50%;background:repeating-conic-gradient(#f1cb8859 0 7deg,transparent 7deg 20deg);mask-image:radial-gradient(closest-side,#000 25%,transparent);animation:rays 6s linear both}
+.bit{position:absolute;left:-6px;top:-8px;width:calc(12px*var(--size));height:calc(18px*var(--size));opacity:0;animation:burst-x var(--time) cubic-bezier(.15,.6,.4,1) var(--delay) both,burst-y var(--time) linear var(--delay) both}
+.bit-rose{border-radius:90% 10% 80% 35%;background:linear-gradient(130deg,#ff9a9a,#ac1239 68%)}
+.bit-marigold{border-radius:80% 20% 70% 30%;background:linear-gradient(130deg,#ffe08a,#e8791a 70%)}
+.bit-blush{border-radius:90% 10% 80% 35%;background:linear-gradient(130deg,#ffd9d2,#e9677b)}
+.bit-spark{height:calc(12px*var(--size));color:var(--gold-light)}
+.bit-spark svg{width:150%;height:150%;fill:currentColor}
+@keyframes burst-x{to{translate:var(--x) 0;rotate:var(--spin)}}
+@keyframes burst-y{0%{transform:none;opacity:0;animation-timing-function:cubic-bezier(.2,.7,.4,1)}4%{opacity:1}35%{transform:translateY(var(--up));animation-timing-function:cubic-bezier(.45,0,.8,.6)}80%{opacity:1}100%{transform:translateY(var(--end));opacity:0}}
+@keyframes rays{0%{opacity:0;scale:.4}15%{opacity:1;scale:1}75%{opacity:.8}100%{opacity:0;rotate:45deg}}
