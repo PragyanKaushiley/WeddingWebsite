@@ -4,10 +4,14 @@ import { createPortrait } from '@/engine/portrait'
 import { openDrapes } from '@/engine/drapes'
 import { createGestures, type Gestures } from '@/engine/gestures'
 import couplePoses from '@/assets/couple-poses.webp'
+import coupleStill from '@/assets/couple-still.webp'
+import { loadArtwork } from '@/lib/artwork'
 import { IntroContext, Petals, useMotion } from './motion'
 import { PaintedSection } from './PaintedSection'
 
 type Action = 'walk' | 'bless' | 'flowers'
+/** How long the curtain waits for the animation before showing the still picture. */
+const STILL_AFTER = 4000
 const duration: Record<Action, number> = { walk: 3020, bless: 3350, flowers: 4150 }
 
 export function Hero() {
@@ -17,7 +21,6 @@ export function Hero() {
   const heroRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const imageRef = useRef<HTMLImageElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const replayRef = useRef<HTMLButtonElement>(null)
   const statusRef = useRef<HTMLParagraphElement>(null)
@@ -32,7 +35,7 @@ export function Hero() {
 
   /* Portrait controller: one clock drives breathing and gestures; frames stop off screen or in a background tab. */
   useEffect(() => {
-    const stage = stageRef.current!, canvas = canvasRef.current!, image = imageRef.current!, hero = heroRef.current!
+    const stage = stageRef.current!, canvas = canvasRef.current!, hero = heroRef.current!
     const replay = replayRef.current!, status = statusRef.current!
     const controls = [...barRef.current!.querySelectorAll<HTMLButtonElement>('.scene-controls button')]
     let isPaused = pausedAtMount.current
@@ -124,11 +127,14 @@ export function Hero() {
     watcher.observe(hero)
 
     const hideIntro = () => { if (intro.current) intro.current.hidden = true }
-    function ready() {
-      if (!image.naturalWidth || draw) return
+    // If the artwork is slow, open onto the still picture and swap in the animation later.
+    let late = false
+    const patience = setTimeout(() => { late = true; hideIntro() }, STILL_AFTER)
+    function start(atlas: HTMLImageElement) {
+      clearTimeout(patience)
       gestures = createGestures(canvas)
-      draw = createPortrait(canvas, image, gestures)
-      const enter = !isPaused && !document.hidden && hero.getBoundingClientRect().bottom > 0
+      draw = createPortrait(canvas, atlas, gestures)
+      const enter = !late && !isPaused && !document.hidden && hero.getBoundingClientRect().bottom > 0
       draw!('walk', enter ? 0 : 1)
       stage.classList.add('ready')
       setReady(true)
@@ -143,17 +149,15 @@ export function Hero() {
       try { openDrapes(intro.current, reveal) }
       catch { hideIntro(); reveal() }
     }
-    image.addEventListener('error', hideIntro)
-    image.addEventListener('load', ready, { once: true })
-    if (image.complete) ready()
+    const stopLoading = loadArtwork(couplePoses, start)
 
     return () => {
       cancelAnimationFrame(raf)
       gestures?.dispose()
       document.removeEventListener('visibilitychange', visibility)
       watcher.disconnect()
-      image.removeEventListener('error', hideIntro)
-      image.removeEventListener('load', ready)
+      clearTimeout(patience)
+      stopLoading()
       api.current = { request: () => {}, replay: () => {}, setMotion: () => {} }
     }
   }, [intro])
@@ -178,7 +182,7 @@ export function Hero() {
         </div>
         <div className="portrait-stage" data-action="rest" ref={stageRef}>
           <div className="portrait-glow" aria-hidden="true" />
-          <img className="standing-portrait" ref={imageRef} src={couplePoses} fetchPriority="high" alt={hero.portraitAlt} width={1836} height={1190} />
+          <img className="standing-portrait" src={coupleStill} fetchPriority="high" alt={hero.portraitAlt} width={918} height={918} />
           <canvas id="couple-canvas" ref={canvasRef} width={918} height={918} aria-hidden="true" />
           <div className="action-petals" aria-hidden="true">{shower > 0 && <Petals key={shower} count={48} />}</div>
         </div>
