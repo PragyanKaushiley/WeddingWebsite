@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 import { saveRsvp, type RsvpReply } from '@/lib/submit'
 import { guestTotal, MAX_GUESTS, nameProblem, normalisePhone } from '@/lib/validate'
 import { PaintedSection } from './PaintedSection'

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { useContent, useLayout } from '@/content/ContentProvider'
+import { useContent, useLayout } from '@/content'
 import type { SectionType } from '@/content/types'
 import { Celebrations } from './Celebrations'
 import { Countdown } from './Countdown'

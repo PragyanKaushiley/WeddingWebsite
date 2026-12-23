@@ -1,4 +1,4 @@
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 import { Fireflies } from './motion'
 import { PaintedSection } from './PaintedSection'
 

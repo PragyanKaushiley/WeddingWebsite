@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 import gulabiBagh from '@/assets/gulabi-bagh-stage.webp'
 import { Petals, useMotion } from './motion'
 import { PaintedSection } from './PaintedSection'

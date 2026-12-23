@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 import { Celebration } from './Celebration'
 import { useMotion } from './motion'
 

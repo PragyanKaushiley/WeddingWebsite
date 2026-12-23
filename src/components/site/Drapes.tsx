@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 import { IntroContext } from './motion'
 
 const leaves = Array.from({ length: 24 }, (_, i) => i * 15)

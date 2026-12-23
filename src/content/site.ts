@@ -1,6 +1,6 @@
 import type { PageLayout, SiteContent } from './types'
 
-/** Default content, bundled with the site. A CMS can replace it through `./source.ts`. */
+/** All the text and links on the site. */
 export const defaultContent: SiteContent = {
   seo: {
     title: 'Pranjal & Urvashi · Royal Crimson',
@@ -227,7 +227,7 @@ export const defaultContent: SiteContent = {
   footer: { dateLine: '10–11 February 2027 · Saharanpur', topLabel: 'Back to top' },
 }
 
-/** Default page order. A CMS can reorder, hide or (for known types) repeat these entries. */
+/** The order of the sections on the page. */
 export const defaultLayout: PageLayout = [
   { id: 'hero', type: 'hero', visible: true },
   { id: 'countdown', type: 'countdown', visible: true },

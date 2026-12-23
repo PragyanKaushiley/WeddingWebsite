@@ -1,4 +1,4 @@
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 import { PaintedSection } from './PaintedSection'
 
 export function Celebrations() {

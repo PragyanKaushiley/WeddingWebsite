@@ -1,11 +1,4 @@
-/**
- * Everything a CMS needs to know about the page lives here.
- *
- * - `SiteContent` is the editable text and links. Today it is read from `./site.ts`;
- *   later `./source.ts` can fetch the same shape from an API or database.
- * - `PageLayout` is the ordered list of sections. A CMS can reorder, hide or add entries
- *   without touching component code, as long as each `type` exists in the section registry.
- */
+/** The shape of the page's text and links (`SiteContent`) and of its ordered sections (`PageLayout`). */
 
 /** Text with optional inline links, e.g. ['Take the ', { text: 'Airport Express', href: '…' }, ' to …'] */
 export type Rich = (string | { text: string; href: string })[]
@@ -212,7 +205,7 @@ export interface SectionConfig {
   /** Stable id, used as the React key */
   id: string
   type: SectionType
-  /** CMS switch: hidden sections are not rendered */
+  /** Hidden sections are not rendered */
   visible: boolean
 }
 

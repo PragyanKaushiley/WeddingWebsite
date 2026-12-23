@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 
 const DAY = 86400000
 

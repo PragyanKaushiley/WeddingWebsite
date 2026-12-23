@@ -1,4 +1,4 @@
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 import paintedGarden from '@/assets/painted-garden.webp'
 import { PaintedSection } from './PaintedSection'
 import { Rich } from './Rich'

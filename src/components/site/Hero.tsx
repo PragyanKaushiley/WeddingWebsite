@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
-import { useContent } from '@/content/ContentProvider'
+import { useContent } from '@/content'
 import { createPortrait } from '@/engine/portrait'
 import { openDrapes } from '@/engine/drapes'
 import { createGestures, type Gestures } from '@/engine/gestures'
