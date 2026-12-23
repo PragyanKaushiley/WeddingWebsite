@@ -498,3 +498,10 @@ html:has(.rsvp-drawer[open]){overflow:hidden}
 @keyframes drawer-up{from{transform:translateY(100%)}}
 .field-error{margin-top:6px;font-size:14px;line-height:1.5;color:#a4102f;font-weight:600}
 input[aria-invalid=true]:not([type=radio]){border-bottom:2px solid #a4102f}
+/* On wider screens the same popup is a centred modal instead of a bottom drawer. */
+@media(min-width:761px){
+ .rsvp-drawer{inset:0;margin:auto;width:460px;height:fit-content;max-height:calc(100dvh - 48px);border-radius:18px;box-shadow:0 24px 60px #2b041080}
+ .rsvp-drawer[open]{animation:modal-in .3s var(--ease)}
+ .drawer-panel{padding:32px 32px 24px}
+}
+@keyframes modal-in{from{opacity:0;transform:translateY(12px) scale(.97)}}
