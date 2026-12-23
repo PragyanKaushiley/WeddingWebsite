@@ -30,10 +30,17 @@ function ToTop() {
   const { ui } = useContent()
   const [hidden, setHidden] = useState(true)
   useEffect(() => {
-    const hero = document.querySelector('.hero')
-    if (!hero) { setHidden(false); return }
-    const observer = new IntersectionObserver(([entry]) => setHidden(entry.isIntersecting))
-    observer.observe(hero)
+    // Not needed over the hero, or once the footer (which has its own link) is on screen.
+    const areas = [...document.querySelectorAll('.hero, .site-footer')]
+    const onScreen = new Set<Element>()
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) onScreen.add(target)
+        else onScreen.delete(target)
+      }
+      setHidden(onScreen.size > 0)
+    })
+    areas.forEach((area) => observer.observe(area))
     return () => observer.disconnect()
   }, [])
   return (

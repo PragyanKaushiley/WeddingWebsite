@@ -523,3 +523,7 @@ input[aria-invalid=true]:not([type=radio]){border-bottom:2px solid #a4102f}
 @keyframes burst-x{to{translate:var(--x) 0;rotate:var(--spin)}}
 @keyframes burst-y{0%{transform:none;opacity:0;animation-timing-function:cubic-bezier(.2,.7,.4,1)}4%{opacity:1}35%{transform:translateY(var(--up));animation-timing-function:cubic-bezier(.45,0,.8,.6)}80%{opacity:1}100%{transform:translateY(var(--end));opacity:0}}
 @keyframes rays{0%{opacity:0;scale:.4}15%{opacity:1;scale:1}75%{opacity:.8}100%{opacity:0;rotate:45deg}}
+/* Two columns: the invitation text stays put while the longer form scrolls past it. */
+@media(min-width:761px) and (min-height:560px){
+ .rsvp-copy{position:sticky;top:calc(var(--nav) + 32px)}
+}
