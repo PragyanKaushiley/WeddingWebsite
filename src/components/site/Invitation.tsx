@@ -29,7 +29,7 @@ export function Invitation() {
         </div>
         <figure className="garden-plate reveal">
           <div className={bloom ? 'painting-window pavilion-bloom' : 'painting-window'} ref={window_}>
-            <img src={gulabiBagh} alt={c.imageAlt} width={1122} height={1402} loading="lazy" />
+            <img src={gulabiBagh} alt={c.imageAlt} width={1122} height={1402} fetchPriority="low" />
             <div className="pavilion-shimmer" aria-hidden="true" />
             <div className="pavilion-petals" aria-hidden="true">{bloom && <Petals count={19} />}</div>
           </div>

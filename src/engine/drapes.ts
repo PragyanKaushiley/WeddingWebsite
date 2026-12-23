@@ -190,7 +190,7 @@ export function openDrapes(el, reveal) {
     const fade=ease((t-.33)/.49);
     seal.style.opacity=1-fade;seal.style.transform='translate(-50%,-50%) scale('+(1-.16*fade)+')';
     skip.style.opacity=1-ease((t-1.2)/.45);
-    if(t>=1.66)enter();
+    if(t>=1.02)enter(); // they are already walking when the silk parts
     job=requestAnimationFrame(unveil);
   }
   el.onclick=stop;

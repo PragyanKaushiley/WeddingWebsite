@@ -34,16 +34,20 @@ export const IntroContext = createContext<RefObject<HTMLDivElement | null>>({ cu
 
 type Vars = CSSProperties & Record<`--${string}`, string>
 
-/** Falling petals. Randomised once per mount; remount (change `key`) for a fresh shower. */
-export function Petals({ count, cycle = false }: { count: number; cycle?: boolean }) {
+/**
+ * Falling petals. Randomised once per mount; remount (change `key`) for a fresh fall.
+ * `shower` follows the couple's throw and stays to their sides, clear of faces and hands.
+ */
+export function Petals({ count, cycle = false, shower = false }: { count: number; cycle?: boolean; shower?: boolean }) {
   const [petals] = useState(() =>
     Array.from({ length: count }, (_, i) => {
       const x = (i + Math.random()) / count
       const edge = x < 0.5 ? x * 0.56 : 1 - (1 - x) * 0.56
+      const side = x < 0.5 ? 0.055 + x * 0.57 : 1 - (0.055 + (1 - x) * 0.57)
       return {
-        '--left': (cycle ? edge : x) * 100 + '%',
-        '--delay': (cycle ? -Math.random() * 14 : Math.random() * 1.45) + 's',
-        '--duration': (cycle ? 9 + Math.random() * 6 : 2.2 + Math.random() * 0.55) + 's',
+        '--left': (cycle ? edge : shower ? side : x) * 100 + '%',
+        '--delay': (cycle ? -Math.random() * 14 : shower ? 1.06 + Math.random() * 0.83 : Math.random() * 1.45) + 's',
+        '--duration': (cycle ? 9 + Math.random() * 6 : shower ? 2.02 + Math.random() * 0.53 : 2.2 + Math.random() * 0.55) + 's',
         '--breeze': (10 + Math.random() * 34) * (i % 2 ? -1 : 1) + 'px',
         '--spin': Math.random() * 350 + 180 + 'deg',
       } as Vars
@@ -85,14 +89,14 @@ export function usePageMotion(bar: RefObject<HTMLElement | null>, layoutKey: str
       job = 0
       const h = innerHeight
       const range = root.scrollHeight - h
-      const positions = sections.map((section) => section.getBoundingClientRect())
+      const positions = pausedRef.current ? [] : sections.map((section) => section.getBoundingClientRect())
       if (bar.current) bar.current.style.transform = 'scaleX(' + clamp(scrollY / Math.max(1, range)) + ')'
       if (pausedRef.current) return
       positions.forEach(({ top, bottom, height }, i) => {
         if (bottom < 0 || top > h) return
         const section = sections[i]
         const progress = clamp((h - top) / (h + height))
-        section.style.setProperty('--section-progress', progress.toFixed(4))
+        if (section.matches('.hero, .invitation, .garden-interlude')) section.style.setProperty('--section-progress', progress.toFixed(4))
         // How much of the section has left through the top of the screen, for the hero's layers.
         section.style.setProperty('--scrolled', clamp(-top / height).toFixed(4))
         if (!i) return

@@ -1,12 +1,8 @@
-/** Loads the couple's pose sheet and hands it over only once it can really be drawn. */
-import detail from '@/engine/couple-heads.json'
+/** Loads the couple's artwork sheet and hands it over only once it can really be drawn. */
+import rig from '@/engine/couple-rig.json'
 
-/** Places on the sheet that are always painted: two bodies, then the two detailed heads. */
-const painted: [number, number][] = [
-  [165, 220],
-  [1175, 350],
-  ...detail.heads['0'].map(([, , w, h, u, v]): [number, number] => [u + Math.round((w * detail.scale) / 2), v + Math.round((h * detail.scale) / 2)]),
-]
+/** Places on the sheet that are always painted: the middle of each body and head. */
+const painted = [rig.parts.b_body, rig.parts.b_head, rig.parts.g_jacket, rig.parts.g_head].map(({ r: [x, y, w, h] }): [number, number] => [x + (w >> 1), y + (h >> 1)])
 
 /** A phone can report a picture as loaded and still draw nothing from it, so try it. */
 function drawable(image: HTMLImageElement) {
@@ -28,6 +24,7 @@ export function loadArtwork(url: string, ready: (image: HTMLImageElement) => voi
   let stopped = false
   function attempt() {
     const image = new Image()
+    image.fetchPriority = 'high'
     image.src = url
     // decode() can refuse a large picture that did load, so the test draw has the last word.
     const check = () => {

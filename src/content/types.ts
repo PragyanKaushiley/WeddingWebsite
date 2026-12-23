@@ -29,6 +29,8 @@ export interface HeroContent {
   names: [string, string]
   dateLine: [string, string]
   portraitAlt: string
+  /** Names the two gesture buttons as a group for screen readers */
+  controlsLabel: string
   blessLabel: string
   flowersLabel: string
 }
@@ -74,6 +76,8 @@ export interface CelebrationsContent {
   title: string
   titleAccent: string
   intro: string
+  /** Kept on one line after the intro */
+  timeZone: string
   days: ScheduleDay[]
 }
 
@@ -194,8 +198,8 @@ export interface SiteContent {
   venue: VenueContent
   rsvp: RsvpContent
   footer: FooterContent
-  /** Messages shown beside the couple after each gesture */
-  scenes: { bless: string; flowers: string }
+  /** Read out by screen readers with each gesture; `next` when it has to wait for the other one */
+  scenes: { bless: string; flowers: string; next: { bless: string; flowers: string } }
 }
 
 /** Section kinds the page knows how to render. Add a key here and in the registry to add a new kind. */

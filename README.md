@@ -26,13 +26,12 @@ src/
     site.ts          all the text and links, and the order of the sections
     types.ts         the shape of that content
   components/site/   one component per section; Page.tsx puts them together
-  engine/            couple animation (portrait.ts, gestures.ts) and opening curtains (drapes.ts)
+  engine/            couple animation (portrait.ts) and opening curtains (drapes.ts)
   lib/               RSVP saving, form checks and loading the couple's artwork
   styles/site.css    all the styles
   assets/            images and fonts
 public/              icons, calendar file, share picture, not-found page
 apps-script/Code.gs  the script behind the RSVP Google Sheet
-scripts/             rebuilds the couple's animation artwork
 ```
 
 To change wording, dates or events, edit `src/content/site.ts`.
@@ -48,6 +47,7 @@ to `.env` and add an address. A live build or `npm run preview` writes to the re
 
 - `src/engine/*.ts` are marked `// @ts-nocheck` where they were ported as they were. React StrictMode
   is off because the engines are not safe to start twice.
-- The couple's arm and hand artwork comes from the hand-painted poses. After changing it, rebuild with
-  `python3 scripts/build-couple-parts.py` (needs numpy, scipy and pillow).
-- If the artwork in `couple-poses.webp` changes, update `src/assets/couple-still.webp` to match.
+- The couple is drawn from one sheet of parts, `src/assets/couple-rig.webp`; `couple-rig.json` says where each
+  part is and `couple-walk.json` holds the recorded steps.
+- `couple-standing.webp`, `couple-bless.webp` and `couple-flowers.webp` are the still pictures shown while the
+  sheet loads and on devices without WebGL. If the sheet changes, update them to match.

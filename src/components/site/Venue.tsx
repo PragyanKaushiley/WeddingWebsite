@@ -11,7 +11,7 @@ export function Venue() {
     <PaintedSection className="venue" id="venue" aria-labelledby="venue-title">
       <div className="wrap venue-grid">
         <div className="venue-picture reveal">
-          <img src={paintedGarden} width={1536} height={1024} alt={c.imageAlt} loading="lazy" />
+          <img src={paintedGarden} width={1536} height={1024} alt={c.imageAlt} fetchPriority="low" />
           <span className="venue-seal" aria-hidden="true"><span>{brand.monogram[0]} <i>&amp;</i> {brand.monogram[1]}</span></span>
         </div>
         <div className="venue-copy reveal">

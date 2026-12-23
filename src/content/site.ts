@@ -3,7 +3,7 @@ import type { PageLayout, SiteContent } from './types'
 /** All the text and links on the site. */
 export const defaultContent: SiteContent = {
   seo: {
-    title: 'Pranjal & Urvashi · Royal Crimson',
+    title: 'Pranjal & Urvashi · 10–11 February 2027',
     description: 'Together with our families, Pranjal and Urvashi invite you to their wedding. 10–11 February 2027, Saharanpur.',
     ogTitle: 'Pranjal & Urvashi · 10–11 February 2027',
     ogDescription: 'A wedding invitation in crimson and gold. City Convention Centre, Saharanpur.',
@@ -29,12 +29,14 @@ export const defaultContent: SiteContent = {
     names: ['Pranjal', 'Urvashi'],
     dateLine: ['10–11 February 2027', 'Saharanpur'],
     portraitAlt: 'Pranjal in ivory and Urvashi in a rose lehenga',
+    controlsLabel: 'Celebrate with Pranjal and Urvashi',
     blessLabel: 'Shine your blessings',
     flowersLabel: 'Shower your love',
   },
   scenes: {
     bless: 'With folded hands, we thank you for your blessings.',
     flowers: 'A shower of roses for us both. Thank you!',
+    next: { bless: 'Namaste will follow.', flowers: 'The rose petals will follow.' },
   },
   countdown: {
     title: 'Until the wedding',
@@ -48,9 +50,8 @@ export const defaultContent: SiteContent = {
     title: 'Gulabi',
     titleAccent: 'Bagh',
     paragraphs: [
-      'We have one small favour to ask. When the dhol starts, please come and rescue us from “just one more photo”.',
-      'We’d much rather be dancing with you.',
-      'With our families, we invite you to our wedding in Saharanpur.',
+      'Together with our families, we would love to have you with us at our wedding in Saharanpur.',
+      'When the dhol starts, please come and rescue us from “just one more photo”. We’d much rather be celebrating with you.',
     ],
     link: { label: 'See the itinerary', href: '#celebrations' },
     imageAlt: 'A square wedding canopy surrounded by pink and red roses beside a reflecting pool',
@@ -59,7 +60,8 @@ export const defaultContent: SiteContent = {
     eyebrow: 'The Celebrations',
     title: 'From Sagai',
     titleAccent: 'to Pheras',
-    intro: 'Your invitation lists the functions you’re joining. All times are in IST.',
+    intro: 'We hope to see you at all the functions and celebrations.',
+    timeZone: 'All times are in IST.',
     days: [
       {
         number: '01',
@@ -68,7 +70,7 @@ export const defaultContent: SiteContent = {
         title: 'The first evening',
         events: [
           { at: '2027-02-10T17:00:00+05:30', time: '5:00 PM', name: 'Sagai', description: 'Two rings, two families and a great many cameras.' },
-          { at: '2027-02-10T19:00:00+05:30', time: '7:00 PM', name: 'Cocktail', description: 'Raise a glass with us. Then show us your best move.' },
+          { at: '2027-02-10T19:00:00+05:30', time: '7:00 PM', name: 'Dinner', description: 'Raise a glass with us and show us your best moves.' },
         ],
       },
       {
@@ -77,12 +79,12 @@ export const defaultContent: SiteContent = {
         dateLabel: 'Thursday · 11 February 2027',
         title: 'The wedding day',
         events: [
-          { at: '2027-02-11T12:00:00+05:30', time: '12:00 PM', name: 'Haldi', description: 'Meet us by the pool on the Aquamarine deck. A little yellow goes a long way.' },
-          { at: '2027-02-11T13:00:00+05:30', time: '1:00 PM', name: 'Lunch', description: 'Wash off the Haldi and join us indoors for lunch.' },
+          { at: '2027-02-11T12:00:00+05:30', time: '12:00 PM', name: 'Haldi', description: 'Join us by the pool, on the Aquamarine deck. Wear something pastel coloured if you can.' },
+          { at: '2027-02-11T13:00:00+05:30', time: '1:00 PM', name: 'Lunch', description: 'Lunch is indoors, once everyone has washed off the Haldi.' },
           { at: '2027-02-11T18:00:00+05:30', time: '6:00 PM', name: 'Baraat', description: 'Bring your best baraat steps to welcome Pranjal.' },
           { at: '2027-02-11T20:00:00+05:30', time: '8:00 PM', name: 'Dinner', description: 'Dinner is indoors. Save a little room for dessert.' },
           { at: '2027-02-11T21:00:00+05:30', time: '9:00 PM', name: 'Varmala', description: 'Join us on the lawn to see who gets the first garland on.' },
-          { at: '2027-02-11T23:00:00+05:30', time: '11:00 PM', name: 'Pheras', description: 'Stay up with us for our vows around the fire at the same pavilion.' },
+          { at: '2027-02-11T23:00:00+05:30', time: '11:00 PM', name: 'Pheras', description: 'Stay with us as we take our vows around the sacred fire.' },
         ],
       },
     ],
@@ -96,11 +98,11 @@ export const defaultContent: SiteContent = {
     addressLines: ['Dehradun Road, Kailashpur', 'Saharanpur, Uttar Pradesh'],
     mapsButton: { label: 'Open in Google Maps', href: 'https://maps.app.goo.gl/YwFnbME9Dq5v9kdW9' },
     calendarLink: { label: 'Add both days to your calendar', href: 'assets/pranjal-urvashi-wedding.ics', filename: 'Pranjal-and-Urvashi.ics' },
-    note: 'Pack a shawl or a jacket. We’ll be out on the lawn for Varmala and the late-night Pheras.',
+    note: 'February nights can be cold, and Varmala and the late-night Pheras are out on the lawn. A shawl or jacket will keep you comfortable.',
     websiteLink: { label: 'Visit the venue website', href: 'https://www.cityconventioncentre.in/' },
     airports: {
       title: 'Arriving by air',
-      intro: 'Choose your airport to see how to reach the venue by car, train or bus.',
+      intro: 'Choose your airport to see how to get here by car, train or bus.',
       items: [
         {
           code: 'DEL',
@@ -167,9 +169,9 @@ export const defaultContent: SiteContent = {
   },
   rsvp: {
     eyebrow: 'RSVP',
-    title: 'Shall we save',
-    titleAccent: 'you a seat?',
-    body: 'Our families are counting plates. We’re counting dance partners. Please include only the guests named on your invitation.',
+    title: 'Will you',
+    titleAccent: 'join us?',
+    body: 'We hope so. Please tell us who is coming from your invitation, so we can keep a seat warm for each of you and your family.',
     signature: ['With love,', 'Pranjal & Urvashi'],
     note: 'Your reply comes straight to us. Once it’s saved, you can also share it on WhatsApp.',
     whatsapp: {
@@ -188,13 +190,13 @@ export const defaultContent: SiteContent = {
       attendance: 'Attendance',
       attendanceQuestion: 'Will you be able to attend?',
       yes: 'I’ll be there.',
-      no: 'I can’t make it.',
-      party: 'Accompanying guests',
+      no: 'Sorry, I can’t make it.',
+      party: 'Who is coming?',
       solo: 'Just me.',
-      withGuests: 'I’m coming with other invited guests.',
-      additional: 'Additional guest details',
-      guestCount: 'How many guests will accompany you?',
-      guestCountHint: 'Count everyone except yourself.',
+      withGuests: 'Others from my invitation are coming too.',
+      additional: 'Coming with you',
+      guestCount: 'How many people are coming with you?',
+      guestCountHint: 'Not counting yourself.',
       guestName: 'Full name of guest {n}',
       submit: 'Send RSVP',
       nameError: 'Please enter a name.',

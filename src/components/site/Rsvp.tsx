@@ -117,7 +117,7 @@ export function Rsvp() {
             <fieldset className="rsvp-group">
               <legend>{l.guestDetails}</legend>
               <label htmlFor="guest-name">{l.fullName}</label>
-              <input id="guest-name" name="name" type="text" maxLength={100} required value={name} {...invalid('guest-name')}
+              <input id="guest-name" name="name" type="text" autoComplete="name" autoCapitalize="words" maxLength={100} required value={name} {...invalid('guest-name')}
                 onChange={(e) => { setName(e.target.value); setError('guest-name', '') }} />
               {message('guest-name')}
               <label htmlFor="guest-phone" className="phone-label">{l.phone}</label>
@@ -158,7 +158,7 @@ export function Rsvp() {
                   {Array.from({ length: withGuests ? validCount : 0 }, (_, i) => (
                     <div key={i}>
                       <label htmlFor={`guest-name-${i + 1}`}>{fill(l.guestName, { n: i + 1 })}</label>
-                      <input id={`guest-name-${i + 1}`} name="guestName" type="text" maxLength={100} required value={guestNames[i] ?? ''} {...invalid(`guest-name-${i + 1}`)}
+                      <input id={`guest-name-${i + 1}`} name="guestName" type="text" autoComplete="off" autoCapitalize="words" maxLength={100} required value={guestNames[i] ?? ''} {...invalid(`guest-name-${i + 1}`)}
                         onChange={(e) => { setGuestNames((prev) => { const next = [...prev]; next[i] = e.target.value; return next }); setError(`guest-name-${i + 1}`, '') }} />
                       {message(`guest-name-${i + 1}`)}
                     </div>
