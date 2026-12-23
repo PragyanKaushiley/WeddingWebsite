@@ -481,9 +481,9 @@ input[type=text],input[type=tel],input[type=number]{min-height:44px}
 
 /* RSVP: phone field, spam trap and the drawer that follows a reply. */
 .phone-label{margin-top:18px}
-.trap{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.rsvp-card input.trap{position:absolute;left:-9999px;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .rsvp-card .button:disabled{opacity:.7;cursor:wait}
-.rsvp-drawer{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;background:transparent;color:var(--ink);overflow:hidden}
+.rsvp-drawer{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;background:transparent;color:var(--ink);overflow:clip}
 .rsvp-drawer[open]{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .rsvp-drawer::backdrop{background:#2b0410a8}
 .drawer-stage{position:relative;width:min(100%,520px);animation:drawer-up .4s var(--ease)}
